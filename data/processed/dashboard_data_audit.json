@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "missing_information": "show available fields; display Data not provided for missing fields",
+    "dependent_rankings": "exclude records missing a required metric",
+    "market_data_only": "searchable and viewable; route calculation unavailable",
+    "not_relevant_skill": "display status; use zero required level for directed-gap calculation",
+    "low_precision_skill": "retain estimate with warning"
+  },
+  "counts": {
+    "dashboard_occupations": 996,
+    "route_eligible_occupations": 910,
+    "market_data_only_occupations": 86,
+    "skill_rows": 31850,
+    "skill_dimensions": 35,
+    "occupations_with_low_precision_estimates": 68,
+    "low_precision_skill_rows_used_in_calculation": 146,
+    "rows_with_both_flags_treated_as_not_relevant": 11,
+    "not_relevant_skill_rows": 3515
+  }
+}

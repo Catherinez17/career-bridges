@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What the Career Bridges model shows across all 827,190 directed transitions among 910 occupations.">
+  <title>Career Bridges — findings across all occupations</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">CAREER BRIDGES · FINDINGS</p>
+      <h1>What the model shows across every career move</h1>
+      <p class="dek">The dashboard answers one person's question. This page asks the same questions of all 827,190 directed moves among the 910 occupations with complete O*NET skill profiles.</p>
+    </div>
+    <div class="source-stamp" aria-label="Data versions"><span>O*NET 31.0</span><span>BLS 2025–35</span></div>
+  </header>
+
+  <main>
+    <a class="back-link" href="index.html">← Back to the dashboard</a>
+    <p class="findings-intro">A <strong>skill to raise</strong> is a skill whose required O*NET level rises by at least one level (on the 0–7 scale) from one occupation to the next. All numbers come from <code>analysis/insights.py</code>; the prose version is <code>analysis/insights_summary.md</code>.</p>
+
+    <div id="stat-row" class="stat-row" aria-live="polite"></div>
+
+    <section class="panel finding" aria-labelledby="f1-title">
+      <div class="panel-heading"><div><p class="eyebrow">FINDING 1</p><h2 id="f1-title">Easy moves usually mean lower pay</h2></div></div>
+      <div class="finding-body">
+        <div id="pay-chart" class="chart"></div>
+        <div id="pay-text" class="finding-text"></div>
+      </div>
+    </section>
+
+    <section class="panel finding" aria-labelledby="f2-title">
+      <div class="panel-heading"><div><p class="eyebrow">FINDING 2</p><h2 id="f2-title">A few skills block most moves</h2></div></div>
+      <div class="finding-body">
+        <div id="skills-chart" class="chart"></div>
+        <div id="skills-text" class="finding-text"></div>
+      </div>
+    </section>
+
+    <section class="panel finding" aria-labelledby="f3-title">
+      <div class="panel-heading"><div><p class="eyebrow">FINDING 3</p><h2 id="f3-title">Direction matters: A → B is rarely as hard as B → A</h2></div></div>
+      <div class="finding-body">
+        <div id="heat-chart" class="chart"></div>
+        <div id="heat-text" class="finding-text"></div>
+      </div>
+    </section>
+
+    <section class="panel finding" aria-labelledby="f4-title">
+      <div class="panel-heading"><div><p class="eyebrow">FINDING 4</p><h2 id="f4-title">Arithmetic finds a stepping-stone for almost every move; plausibility does not</h2></div></div>
+      <div class="finding-body">
+        <div id="stone-chart" class="chart"></div>
+        <div id="stone-text" class="finding-text"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Data: <a href="https://www.onetcenter.org/database.html">O*NET 31.0 Database</a> by USDOL/ETA (CC BY 4.0) and <a href="https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm">BLS 2025–35 projections</a>. Occupation-level profiles describe typical jobs, not individual workers.</p>
+  </footer>
+  <script src="findings.js?v=6"></script>
+</body>
+</html>

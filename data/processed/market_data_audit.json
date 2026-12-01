@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "occupation_universe": "996 O*NET occupations covered by the official BLS crosswalk",
+    "unmatched_onet_occupations": "excluded",
+    "shared_bls_values": "retained with group count and explanatory note",
+    "bls_em_dash": "converted to missing; not zero",
+    "wage_ranking": "missing wages excluded",
+    "wage_measure": "U.S. median annual wage, 2025",
+    "missing_field_policy": "show Data not provided; exclude only from dependent calculations and rankings",
+    "market_data_only_policy": "searchable and viewable; not eligible as route start, target, or bridge"
+  },
+  "counts": {
+    "onet_raw_occupations": 1016,
+    "included_occupations": 996,
+    "excluded_unmatched_occupations": 20,
+    "matching_occupation_estimates": 747,
+    "shared_group_estimates": 249,
+    "shared_bls_groups": 84,
+    "wage_available": 990,
+    "wage_not_provided": 6,
+    "complete_skill_profiles": 910,
+    "missing_skill_profiles": 86,
+    "missing_job_zone": 74
+  },
+  "sources": {
+    "onet": "O*NET 31.0, August 2026",
+    "bls": "Occupational projections and worker characteristics, 2025–35",
+    "crosswalk": "BLS O*NET-SOC to NEM crosswalk, 2026-08-27"
+  }
+}

@@ -1,0 +1,351 @@
+onet_soc,title,skill_id,skill_name,family,level_raw,level,recommend_suppress,not_relevant
+13-1111.00,Management Analysts,2.A.1.a,Reading Comprehension,Essential,4.12,0.5885714285714286,N,N
+13-1111.00,Management Analysts,2.A.1.b,Active Listening,Essential,4.12,0.5885714285714286,N,N
+13-1111.00,Management Analysts,2.A.1.c,Writing,Essential,4.0,0.5714285714285714,N,N
+13-1111.00,Management Analysts,2.A.1.d,Speaking,Essential,4.0,0.5714285714285714,N,N
+13-1111.00,Management Analysts,2.A.1.e,Mathematics,Essential,3.25,0.4642857142857143,N,N
+13-1111.00,Management Analysts,2.A.1.f,Science,Essential,1.75,0.25,N,N
+13-1111.00,Management Analysts,2.A.2.a,Critical Thinking,Essential,4.12,0.5885714285714286,N,N
+13-1111.00,Management Analysts,2.A.2.b,Active Learning,Essential,3.88,0.5542857142857143,N,N
+13-1111.00,Management Analysts,2.A.2.c,Learning Strategies,Essential,3.75,0.5357142857142857,N,N
+13-1111.00,Management Analysts,2.A.2.d,Monitoring,Essential,4.12,0.5885714285714286,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.1.a,Reading Comprehension,Essential,4.75,0.6785714285714286,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.1.b,Active Listening,Essential,4.0,0.5714285714285714,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.1.c,Writing,Essential,4.12,0.5885714285714286,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.1.d,Speaking,Essential,4.0,0.5714285714285714,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.1.e,Mathematics,Essential,3.12,0.44571428571428573,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.1.f,Science,Essential,2.0,0.2857142857142857,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.2.a,Critical Thinking,Essential,4.0,0.5714285714285714,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.2.b,Active Learning,Essential,3.75,0.5357142857142857,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.2.c,Learning Strategies,Essential,3.0,0.42857142857142855,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.A.2.d,Monitoring,Essential,3.75,0.5357142857142857,N,N
+15-1211.00,Computer Systems Analysts,2.A.1.a,Reading Comprehension,Essential,4.5,0.6428571428571429,N,N
+15-1211.00,Computer Systems Analysts,2.A.1.b,Active Listening,Essential,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.A.1.c,Writing,Essential,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.A.1.d,Speaking,Essential,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.A.1.e,Mathematics,Essential,3.38,0.4828571428571428,N,N
+15-1211.00,Computer Systems Analysts,2.A.1.f,Science,Essential,1.88,0.26857142857142857,N,N
+15-1211.00,Computer Systems Analysts,2.A.2.a,Critical Thinking,Essential,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.A.2.b,Active Learning,Essential,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.A.2.c,Learning Strategies,Essential,3.0,0.42857142857142855,N,N
+15-1211.00,Computer Systems Analysts,2.A.2.d,Monitoring,Essential,4.0,0.5714285714285714,N,N
+15-1252.00,Software Developers,2.A.1.a,Reading Comprehension,Essential,4.25,0.6071428571428571,N,N
+15-1252.00,Software Developers,2.A.1.b,Active Listening,Essential,3.88,0.5542857142857143,N,N
+15-1252.00,Software Developers,2.A.1.c,Writing,Essential,3.62,0.5171428571428571,N,N
+15-1252.00,Software Developers,2.A.1.d,Speaking,Essential,3.62,0.5171428571428571,N,N
+15-1252.00,Software Developers,2.A.1.e,Mathematics,Essential,3.25,0.4642857142857143,N,N
+15-1252.00,Software Developers,2.A.1.f,Science,Essential,1.88,0.26857142857142857,Y,N
+15-1252.00,Software Developers,2.A.2.a,Critical Thinking,Essential,4.12,0.5885714285714286,N,N
+15-1252.00,Software Developers,2.A.2.b,Active Learning,Essential,3.62,0.5171428571428571,N,N
+15-1252.00,Software Developers,2.A.2.c,Learning Strategies,Essential,3.12,0.44571428571428573,N,N
+15-1252.00,Software Developers,2.A.2.d,Monitoring,Essential,3.5,0.5,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.1.a,Reading Comprehension,Essential,3.75,0.5357142857142857,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.1.b,Active Listening,Essential,3.5,0.5,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.1.c,Writing,Essential,3.5,0.5,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.1.d,Speaking,Essential,3.38,0.4828571428571428,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.1.e,Mathematics,Essential,2.5,0.35714285714285715,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.1.f,Science,Essential,1.0,0.14285714285714285,Y,N
+15-1255.00,Web and Digital Interface Designers,2.A.2.a,Critical Thinking,Essential,3.5,0.5,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.2.b,Active Learning,Essential,3.38,0.4828571428571428,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.2.c,Learning Strategies,Essential,2.5,0.35714285714285715,N,N
+15-1255.00,Web and Digital Interface Designers,2.A.2.d,Monitoring,Essential,3.38,0.4828571428571428,N,N
+15-2031.00,Operations Research Analysts,2.A.1.a,Reading Comprehension,Essential,4.25,0.6071428571428571,N,N
+15-2031.00,Operations Research Analysts,2.A.1.b,Active Listening,Essential,4.0,0.5714285714285714,N,N
+15-2031.00,Operations Research Analysts,2.A.1.c,Writing,Essential,4.0,0.5714285714285714,N,N
+15-2031.00,Operations Research Analysts,2.A.1.d,Speaking,Essential,4.0,0.5714285714285714,N,N
+15-2031.00,Operations Research Analysts,2.A.1.e,Mathematics,Essential,4.88,0.6971428571428572,N,N
+15-2031.00,Operations Research Analysts,2.A.1.f,Science,Essential,3.25,0.4642857142857143,N,N
+15-2031.00,Operations Research Analysts,2.A.2.a,Critical Thinking,Essential,4.12,0.5885714285714286,N,N
+15-2031.00,Operations Research Analysts,2.A.2.b,Active Learning,Essential,4.12,0.5885714285714286,N,N
+15-2031.00,Operations Research Analysts,2.A.2.c,Learning Strategies,Essential,3.0,0.42857142857142855,N,N
+15-2031.00,Operations Research Analysts,2.A.2.d,Monitoring,Essential,3.12,0.44571428571428573,N,N
+15-2051.00,Data Scientists,2.A.1.a,Reading Comprehension,Essential,4.62,0.66,N,N
+15-2051.00,Data Scientists,2.A.1.b,Active Listening,Essential,3.75,0.5357142857142857,N,N
+15-2051.00,Data Scientists,2.A.1.c,Writing,Essential,4.12,0.5885714285714286,N,N
+15-2051.00,Data Scientists,2.A.1.d,Speaking,Essential,3.75,0.5357142857142857,N,N
+15-2051.00,Data Scientists,2.A.1.e,Mathematics,Essential,5.0,0.7142857142857143,N,N
+15-2051.00,Data Scientists,2.A.1.f,Science,Essential,2.12,0.3028571428571429,Y,N
+15-2051.00,Data Scientists,2.A.2.a,Critical Thinking,Essential,4.62,0.66,N,N
+15-2051.00,Data Scientists,2.A.2.b,Active Learning,Essential,4.38,0.6257142857142857,N,N
+15-2051.00,Data Scientists,2.A.2.c,Learning Strategies,Essential,3.0,0.42857142857142855,N,N
+15-2051.00,Data Scientists,2.A.2.d,Monitoring,Essential,3.62,0.5171428571428571,N,N
+19-3022.00,Survey Researchers,2.A.1.a,Reading Comprehension,Essential,4.62,0.66,N,N
+19-3022.00,Survey Researchers,2.A.1.b,Active Listening,Essential,4.38,0.6257142857142857,N,N
+19-3022.00,Survey Researchers,2.A.1.c,Writing,Essential,4.5,0.6428571428571429,N,N
+19-3022.00,Survey Researchers,2.A.1.d,Speaking,Essential,4.25,0.6071428571428571,N,N
+19-3022.00,Survey Researchers,2.A.1.e,Mathematics,Essential,4.62,0.66,N,N
+19-3022.00,Survey Researchers,2.A.1.f,Science,Essential,3.0,0.42857142857142855,N,N
+19-3022.00,Survey Researchers,2.A.2.a,Critical Thinking,Essential,4.88,0.6971428571428572,N,N
+19-3022.00,Survey Researchers,2.A.2.b,Active Learning,Essential,4.25,0.6071428571428571,N,N
+19-3022.00,Survey Researchers,2.A.2.c,Learning Strategies,Essential,3.5,0.5,N,N
+19-3022.00,Survey Researchers,2.A.2.d,Monitoring,Essential,3.5,0.5,N,N
+27-1024.00,Graphic Designers,2.A.1.a,Reading Comprehension,Essential,3.75,0.5357142857142857,N,N
+27-1024.00,Graphic Designers,2.A.1.b,Active Listening,Essential,3.25,0.4642857142857143,N,N
+27-1024.00,Graphic Designers,2.A.1.c,Writing,Essential,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.A.1.d,Speaking,Essential,3.75,0.5357142857142857,N,N
+27-1024.00,Graphic Designers,2.A.1.e,Mathematics,Essential,2.12,0.3028571428571429,N,N
+27-1024.00,Graphic Designers,2.A.1.f,Science,Essential,0.12,0.017142857142857144,N,Y
+27-1024.00,Graphic Designers,2.A.2.a,Critical Thinking,Essential,3.88,0.5542857142857143,N,N
+27-1024.00,Graphic Designers,2.A.2.b,Active Learning,Essential,3.25,0.4642857142857143,N,N
+27-1024.00,Graphic Designers,2.A.2.c,Learning Strategies,Essential,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.A.2.d,Monitoring,Essential,3.12,0.44571428571428573,N,N
+27-3042.00,Technical Writers,2.A.1.a,Reading Comprehension,Essential,4.88,0.6971428571428572,N,N
+27-3042.00,Technical Writers,2.A.1.b,Active Listening,Essential,3.88,0.5542857142857143,N,N
+27-3042.00,Technical Writers,2.A.1.c,Writing,Essential,5.0,0.7142857142857143,N,N
+27-3042.00,Technical Writers,2.A.1.d,Speaking,Essential,3.75,0.5357142857142857,N,N
+27-3042.00,Technical Writers,2.A.1.e,Mathematics,Essential,0.62,0.08857142857142856,N,N
+27-3042.00,Technical Writers,2.A.1.f,Science,Essential,0.25,0.03571428571428571,N,Y
+27-3042.00,Technical Writers,2.A.2.a,Critical Thinking,Essential,3.88,0.5542857142857143,N,N
+27-3042.00,Technical Writers,2.A.2.b,Active Learning,Essential,3.62,0.5171428571428571,N,N
+27-3042.00,Technical Writers,2.A.2.c,Learning Strategies,Essential,2.25,0.32142857142857145,N,N
+27-3042.00,Technical Writers,2.A.2.d,Monitoring,Essential,3.0,0.42857142857142855,N,N
+13-1111.00,Management Analysts,2.B.1.a,Social Perceptiveness,Transferable,4.0,0.5714285714285714,N,N
+13-1111.00,Management Analysts,2.B.1.b,Coordination,Transferable,4.0,0.5714285714285714,N,N
+13-1111.00,Management Analysts,2.B.1.c,Persuasion,Transferable,3.88,0.5542857142857143,N,N
+13-1111.00,Management Analysts,2.B.1.d,Negotiation,Transferable,3.12,0.44571428571428573,N,N
+13-1111.00,Management Analysts,2.B.1.e,Instructing,Transferable,3.5,0.5,N,N
+13-1111.00,Management Analysts,2.B.1.f,Service Orientation,Transferable,3.25,0.4642857142857143,N,N
+13-1111.00,Management Analysts,2.B.2.i,Complex Problem Solving,Transferable,4.0,0.5714285714285714,N,N
+13-1111.00,Management Analysts,2.B.3.a,Operations Analysis,Transferable,3.88,0.5542857142857143,N,N
+13-1111.00,Management Analysts,2.B.3.b,Technology Design,Transferable,1.38,0.19714285714285712,N,N
+13-1111.00,Management Analysts,2.B.3.c,Equipment Selection,Transferable,0.12,0.017142857142857144,N,Y
+13-1111.00,Management Analysts,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+13-1111.00,Management Analysts,2.B.3.e,Programming,Transferable,1.25,0.17857142857142858,N,N
+13-1111.00,Management Analysts,2.B.3.g,Operations Monitoring,Transferable,1.12,0.16,N,N
+13-1111.00,Management Analysts,2.B.3.h,Operation and Control,Transferable,0.5,0.07142857142857142,N,N
+13-1111.00,Management Analysts,2.B.3.j,Equipment Maintenance,Transferable,0.0,0.0,N,Y
+13-1111.00,Management Analysts,2.B.3.k,Troubleshooting,Transferable,0.25,0.03571428571428571,N,Y
+13-1111.00,Management Analysts,2.B.3.l,Repairing,Transferable,0.0,0.0,N,Y
+13-1111.00,Management Analysts,2.B.3.m,Quality Control Analysis,Transferable,0.88,0.12571428571428572,N,N
+13-1111.00,Management Analysts,2.B.4.e,Judgment and Decision Making,Transferable,4.12,0.5885714285714286,N,N
+13-1111.00,Management Analysts,2.B.4.g,Systems Analysis,Transferable,3.88,0.5542857142857143,N,N
+13-1111.00,Management Analysts,2.B.4.h,Systems Evaluation,Transferable,3.88,0.5542857142857143,N,N
+13-1111.00,Management Analysts,2.B.5.a,Time Management,Transferable,3.25,0.4642857142857143,N,N
+13-1111.00,Management Analysts,2.B.5.b,Management of Financial Resources,Transferable,1.5,0.21428571428571427,N,N
+13-1111.00,Management Analysts,2.B.5.c,Management of Material Resources,Transferable,2.25,0.32142857142857145,N,N
+13-1111.00,Management Analysts,2.B.5.d,Management of Personnel Resources,Transferable,3.12,0.44571428571428573,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.1.a,Social Perceptiveness,Transferable,3.12,0.44571428571428573,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.1.b,Coordination,Transferable,3.12,0.44571428571428573,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.1.c,Persuasion,Transferable,3.25,0.4642857142857143,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.1.d,Negotiation,Transferable,2.88,0.4114285714285714,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.1.e,Instructing,Transferable,2.88,0.4114285714285714,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.1.f,Service Orientation,Transferable,3.0,0.42857142857142855,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.2.i,Complex Problem Solving,Transferable,3.75,0.5357142857142857,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.a,Operations Analysis,Transferable,2.75,0.39285714285714285,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.b,Technology Design,Transferable,0.88,0.12571428571428572,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.c,Equipment Selection,Transferable,0.0,0.0,N,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.e,Programming,Transferable,2.0,0.2857142857142857,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.g,Operations Monitoring,Transferable,1.0,0.14285714285714285,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.h,Operation and Control,Transferable,0.0,0.0,N,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.j,Equipment Maintenance,Transferable,0.0,0.0,N,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.k,Troubleshooting,Transferable,0.0,0.0,N,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.l,Repairing,Transferable,0.0,0.0,N,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.3.m,Quality Control Analysis,Transferable,0.62,0.08857142857142856,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.4.e,Judgment and Decision Making,Transferable,4.0,0.5714285714285714,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.4.g,Systems Analysis,Transferable,3.62,0.5171428571428571,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.4.h,Systems Evaluation,Transferable,3.75,0.5357142857142857,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.5.a,Time Management,Transferable,3.0,0.42857142857142855,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.5.b,Management of Financial Resources,Transferable,1.38,0.19714285714285712,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.5.c,Management of Material Resources,Transferable,1.12,0.16,N,N
+13-1161.00,Market Research Analysts and Marketing Specialists,2.B.5.d,Management of Personnel Resources,Transferable,2.75,0.39285714285714285,N,N
+15-1211.00,Computer Systems Analysts,2.B.1.a,Social Perceptiveness,Transferable,3.12,0.44571428571428573,N,N
+15-1211.00,Computer Systems Analysts,2.B.1.b,Coordination,Transferable,3.25,0.4642857142857143,N,N
+15-1211.00,Computer Systems Analysts,2.B.1.c,Persuasion,Transferable,3.0,0.42857142857142855,N,N
+15-1211.00,Computer Systems Analysts,2.B.1.d,Negotiation,Transferable,2.5,0.35714285714285715,N,N
+15-1211.00,Computer Systems Analysts,2.B.1.e,Instructing,Transferable,3.62,0.5171428571428571,N,N
+15-1211.00,Computer Systems Analysts,2.B.1.f,Service Orientation,Transferable,3.0,0.42857142857142855,N,N
+15-1211.00,Computer Systems Analysts,2.B.2.i,Complex Problem Solving,Transferable,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.a,Operations Analysis,Transferable,3.75,0.5357142857142857,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.b,Technology Design,Transferable,3.12,0.44571428571428573,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.c,Equipment Selection,Transferable,2.38,0.33999999999999997,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.d,Installation,Transferable,0.75,0.10714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.e,Programming,Transferable,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.g,Operations Monitoring,Transferable,3.12,0.44571428571428573,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.h,Operation and Control,Transferable,2.5,0.35714285714285715,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.j,Equipment Maintenance,Transferable,1.0,0.14285714285714285,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.k,Troubleshooting,Transferable,3.88,0.5542857142857143,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.l,Repairing,Transferable,1.25,0.17857142857142858,N,N
+15-1211.00,Computer Systems Analysts,2.B.3.m,Quality Control Analysis,Transferable,3.5,0.5,N,N
+15-1211.00,Computer Systems Analysts,2.B.4.e,Judgment and Decision Making,Transferable,4.12,0.5885714285714286,N,N
+15-1211.00,Computer Systems Analysts,2.B.4.g,Systems Analysis,Transferable,4.0,0.5714285714285714,N,N
+15-1211.00,Computer Systems Analysts,2.B.4.h,Systems Evaluation,Transferable,4.12,0.5885714285714286,N,N
+15-1211.00,Computer Systems Analysts,2.B.5.a,Time Management,Transferable,3.38,0.4828571428571428,N,N
+15-1211.00,Computer Systems Analysts,2.B.5.b,Management of Financial Resources,Transferable,2.0,0.2857142857142857,N,N
+15-1211.00,Computer Systems Analysts,2.B.5.c,Management of Material Resources,Transferable,1.75,0.25,N,N
+15-1211.00,Computer Systems Analysts,2.B.5.d,Management of Personnel Resources,Transferable,3.0,0.42857142857142855,N,N
+15-1252.00,Software Developers,2.B.1.a,Social Perceptiveness,Transferable,3.38,0.4828571428571428,N,N
+15-1252.00,Software Developers,2.B.1.b,Coordination,Transferable,3.12,0.44571428571428573,N,N
+15-1252.00,Software Developers,2.B.1.c,Persuasion,Transferable,3.12,0.44571428571428573,N,N
+15-1252.00,Software Developers,2.B.1.d,Negotiation,Transferable,2.88,0.4114285714285714,N,N
+15-1252.00,Software Developers,2.B.1.e,Instructing,Transferable,3.12,0.44571428571428573,N,N
+15-1252.00,Software Developers,2.B.1.f,Service Orientation,Transferable,3.0,0.42857142857142855,N,N
+15-1252.00,Software Developers,2.B.2.i,Complex Problem Solving,Transferable,3.5,0.5,N,N
+15-1252.00,Software Developers,2.B.3.a,Operations Analysis,Transferable,3.12,0.44571428571428573,Y,N
+15-1252.00,Software Developers,2.B.3.b,Technology Design,Transferable,3.62,0.5171428571428571,N,N
+15-1252.00,Software Developers,2.B.3.c,Equipment Selection,Transferable,1.75,0.25,Y,N
+15-1252.00,Software Developers,2.B.3.d,Installation,Transferable,1.0,0.14285714285714285,N,N
+15-1252.00,Software Developers,2.B.3.e,Programming,Transferable,4.12,0.5885714285714286,Y,N
+15-1252.00,Software Developers,2.B.3.g,Operations Monitoring,Transferable,2.38,0.33999999999999997,N,N
+15-1252.00,Software Developers,2.B.3.h,Operation and Control,Transferable,1.75,0.25,Y,N
+15-1252.00,Software Developers,2.B.3.j,Equipment Maintenance,Transferable,0.25,0.03571428571428571,N,Y
+15-1252.00,Software Developers,2.B.3.k,Troubleshooting,Transferable,2.38,0.33999999999999997,N,N
+15-1252.00,Software Developers,2.B.3.l,Repairing,Transferable,0.25,0.03571428571428571,N,Y
+15-1252.00,Software Developers,2.B.3.m,Quality Control Analysis,Transferable,2.75,0.39285714285714285,Y,N
+15-1252.00,Software Developers,2.B.4.e,Judgment and Decision Making,Transferable,3.75,0.5357142857142857,N,N
+15-1252.00,Software Developers,2.B.4.g,Systems Analysis,Transferable,3.88,0.5542857142857143,N,N
+15-1252.00,Software Developers,2.B.4.h,Systems Evaluation,Transferable,4.12,0.5885714285714286,N,N
+15-1252.00,Software Developers,2.B.5.a,Time Management,Transferable,3.25,0.4642857142857143,N,N
+15-1252.00,Software Developers,2.B.5.b,Management of Financial Resources,Transferable,1.0,0.14285714285714285,N,N
+15-1252.00,Software Developers,2.B.5.c,Management of Material Resources,Transferable,1.0,0.14285714285714285,N,N
+15-1252.00,Software Developers,2.B.5.d,Management of Personnel Resources,Transferable,2.62,0.3742857142857143,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.1.a,Social Perceptiveness,Transferable,3.0,0.42857142857142855,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.1.b,Coordination,Transferable,2.75,0.39285714285714285,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.1.c,Persuasion,Transferable,2.62,0.3742857142857143,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.1.d,Negotiation,Transferable,2.62,0.3742857142857143,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.1.e,Instructing,Transferable,2.5,0.35714285714285715,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.1.f,Service Orientation,Transferable,3.0,0.42857142857142855,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.2.i,Complex Problem Solving,Transferable,3.5,0.5,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.3.a,Operations Analysis,Transferable,2.75,0.39285714285714285,Y,N
+15-1255.00,Web and Digital Interface Designers,2.B.3.b,Technology Design,Transferable,2.38,0.33999999999999997,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.3.c,Equipment Selection,Transferable,1.0,0.14285714285714285,Y,Y
+15-1255.00,Web and Digital Interface Designers,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+15-1255.00,Web and Digital Interface Designers,2.B.3.e,Programming,Transferable,2.62,0.3742857142857143,Y,N
+15-1255.00,Web and Digital Interface Designers,2.B.3.g,Operations Monitoring,Transferable,2.0,0.2857142857142857,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.3.h,Operation and Control,Transferable,0.38,0.054285714285714284,N,Y
+15-1255.00,Web and Digital Interface Designers,2.B.3.j,Equipment Maintenance,Transferable,0.38,0.054285714285714284,N,Y
+15-1255.00,Web and Digital Interface Designers,2.B.3.k,Troubleshooting,Transferable,2.0,0.2857142857142857,Y,N
+15-1255.00,Web and Digital Interface Designers,2.B.3.l,Repairing,Transferable,0.5,0.07142857142857142,N,Y
+15-1255.00,Web and Digital Interface Designers,2.B.3.m,Quality Control Analysis,Transferable,2.5,0.35714285714285715,Y,N
+15-1255.00,Web and Digital Interface Designers,2.B.4.e,Judgment and Decision Making,Transferable,3.38,0.4828571428571428,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.4.g,Systems Analysis,Transferable,3.12,0.44571428571428573,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.4.h,Systems Evaluation,Transferable,3.38,0.4828571428571428,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.5.a,Time Management,Transferable,3.12,0.44571428571428573,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.5.b,Management of Financial Resources,Transferable,1.75,0.25,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.5.c,Management of Material Resources,Transferable,1.75,0.25,N,N
+15-1255.00,Web and Digital Interface Designers,2.B.5.d,Management of Personnel Resources,Transferable,2.12,0.3028571428571429,N,N
+15-2031.00,Operations Research Analysts,2.B.1.a,Social Perceptiveness,Transferable,2.88,0.4114285714285714,N,N
+15-2031.00,Operations Research Analysts,2.B.1.b,Coordination,Transferable,3.12,0.44571428571428573,N,N
+15-2031.00,Operations Research Analysts,2.B.1.c,Persuasion,Transferable,3.12,0.44571428571428573,N,N
+15-2031.00,Operations Research Analysts,2.B.1.d,Negotiation,Transferable,2.38,0.33999999999999997,N,N
+15-2031.00,Operations Research Analysts,2.B.1.e,Instructing,Transferable,3.0,0.42857142857142855,N,N
+15-2031.00,Operations Research Analysts,2.B.1.f,Service Orientation,Transferable,2.88,0.4114285714285714,N,N
+15-2031.00,Operations Research Analysts,2.B.2.i,Complex Problem Solving,Transferable,4.5,0.6428571428571429,N,N
+15-2031.00,Operations Research Analysts,2.B.3.a,Operations Analysis,Transferable,4.25,0.6071428571428571,N,N
+15-2031.00,Operations Research Analysts,2.B.3.b,Technology Design,Transferable,1.12,0.16,N,N
+15-2031.00,Operations Research Analysts,2.B.3.c,Equipment Selection,Transferable,0.0,0.0,N,Y
+15-2031.00,Operations Research Analysts,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+15-2031.00,Operations Research Analysts,2.B.3.e,Programming,Transferable,2.75,0.39285714285714285,N,N
+15-2031.00,Operations Research Analysts,2.B.3.g,Operations Monitoring,Transferable,1.25,0.17857142857142858,N,N
+15-2031.00,Operations Research Analysts,2.B.3.h,Operation and Control,Transferable,0.12,0.017142857142857144,N,Y
+15-2031.00,Operations Research Analysts,2.B.3.j,Equipment Maintenance,Transferable,0.0,0.0,N,Y
+15-2031.00,Operations Research Analysts,2.B.3.k,Troubleshooting,Transferable,0.25,0.03571428571428571,N,Y
+15-2031.00,Operations Research Analysts,2.B.3.l,Repairing,Transferable,0.0,0.0,N,Y
+15-2031.00,Operations Research Analysts,2.B.3.m,Quality Control Analysis,Transferable,1.38,0.19714285714285712,N,N
+15-2031.00,Operations Research Analysts,2.B.4.e,Judgment and Decision Making,Transferable,4.38,0.6257142857142857,N,N
+15-2031.00,Operations Research Analysts,2.B.4.g,Systems Analysis,Transferable,3.88,0.5542857142857143,N,N
+15-2031.00,Operations Research Analysts,2.B.4.h,Systems Evaluation,Transferable,4.25,0.6071428571428571,N,N
+15-2031.00,Operations Research Analysts,2.B.5.a,Time Management,Transferable,3.0,0.42857142857142855,N,N
+15-2031.00,Operations Research Analysts,2.B.5.b,Management of Financial Resources,Transferable,1.38,0.19714285714285712,N,N
+15-2031.00,Operations Research Analysts,2.B.5.c,Management of Material Resources,Transferable,1.25,0.17857142857142858,N,N
+15-2031.00,Operations Research Analysts,2.B.5.d,Management of Personnel Resources,Transferable,2.62,0.3742857142857143,N,N
+15-2051.00,Data Scientists,2.B.1.a,Social Perceptiveness,Transferable,2.88,0.4114285714285714,N,N
+15-2051.00,Data Scientists,2.B.1.b,Coordination,Transferable,3.0,0.42857142857142855,N,N
+15-2051.00,Data Scientists,2.B.1.c,Persuasion,Transferable,3.0,0.42857142857142855,N,N
+15-2051.00,Data Scientists,2.B.1.d,Negotiation,Transferable,2.25,0.32142857142857145,N,N
+15-2051.00,Data Scientists,2.B.1.e,Instructing,Transferable,3.12,0.44571428571428573,N,N
+15-2051.00,Data Scientists,2.B.1.f,Service Orientation,Transferable,2.75,0.39285714285714285,N,N
+15-2051.00,Data Scientists,2.B.2.i,Complex Problem Solving,Transferable,4.12,0.5885714285714286,N,N
+15-2051.00,Data Scientists,2.B.3.a,Operations Analysis,Transferable,0.75,0.10714285714285714,N,Y
+15-2051.00,Data Scientists,2.B.3.b,Technology Design,Transferable,1.0,0.14285714285714285,N,N
+15-2051.00,Data Scientists,2.B.3.c,Equipment Selection,Transferable,0.12,0.017142857142857144,N,Y
+15-2051.00,Data Scientists,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+15-2051.00,Data Scientists,2.B.3.e,Programming,Transferable,3.88,0.5542857142857143,Y,N
+15-2051.00,Data Scientists,2.B.3.g,Operations Monitoring,Transferable,1.38,0.19714285714285712,N,N
+15-2051.00,Data Scientists,2.B.3.h,Operation and Control,Transferable,0.38,0.054285714285714284,N,Y
+15-2051.00,Data Scientists,2.B.3.j,Equipment Maintenance,Transferable,0.0,0.0,N,Y
+15-2051.00,Data Scientists,2.B.3.k,Troubleshooting,Transferable,0.12,0.017142857142857144,N,Y
+15-2051.00,Data Scientists,2.B.3.l,Repairing,Transferable,0.0,0.0,N,Y
+15-2051.00,Data Scientists,2.B.3.m,Quality Control Analysis,Transferable,1.38,0.19714285714285712,N,N
+15-2051.00,Data Scientists,2.B.4.e,Judgment and Decision Making,Transferable,4.0,0.5714285714285714,N,N
+15-2051.00,Data Scientists,2.B.4.g,Systems Analysis,Transferable,2.88,0.4114285714285714,Y,N
+15-2051.00,Data Scientists,2.B.4.h,Systems Evaluation,Transferable,3.0,0.42857142857142855,Y,N
+15-2051.00,Data Scientists,2.B.5.a,Time Management,Transferable,2.88,0.4114285714285714,N,N
+15-2051.00,Data Scientists,2.B.5.b,Management of Financial Resources,Transferable,0.5,0.07142857142857142,N,N
+15-2051.00,Data Scientists,2.B.5.c,Management of Material Resources,Transferable,0.75,0.10714285714285714,N,N
+15-2051.00,Data Scientists,2.B.5.d,Management of Personnel Resources,Transferable,2.38,0.33999999999999997,N,N
+19-3022.00,Survey Researchers,2.B.1.a,Social Perceptiveness,Transferable,3.38,0.4828571428571428,N,N
+19-3022.00,Survey Researchers,2.B.1.b,Coordination,Transferable,3.25,0.4642857142857143,N,N
+19-3022.00,Survey Researchers,2.B.1.c,Persuasion,Transferable,3.0,0.42857142857142855,N,N
+19-3022.00,Survey Researchers,2.B.1.d,Negotiation,Transferable,2.75,0.39285714285714285,N,N
+19-3022.00,Survey Researchers,2.B.1.e,Instructing,Transferable,3.12,0.44571428571428573,N,N
+19-3022.00,Survey Researchers,2.B.1.f,Service Orientation,Transferable,3.12,0.44571428571428573,N,N
+19-3022.00,Survey Researchers,2.B.2.i,Complex Problem Solving,Transferable,3.88,0.5542857142857143,N,N
+19-3022.00,Survey Researchers,2.B.3.a,Operations Analysis,Transferable,2.75,0.39285714285714285,N,N
+19-3022.00,Survey Researchers,2.B.3.b,Technology Design,Transferable,1.12,0.16,N,N
+19-3022.00,Survey Researchers,2.B.3.c,Equipment Selection,Transferable,0.0,0.0,N,Y
+19-3022.00,Survey Researchers,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+19-3022.00,Survey Researchers,2.B.3.e,Programming,Transferable,2.88,0.4114285714285714,N,N
+19-3022.00,Survey Researchers,2.B.3.g,Operations Monitoring,Transferable,1.0,0.14285714285714285,N,N
+19-3022.00,Survey Researchers,2.B.3.h,Operation and Control,Transferable,0.0,0.0,N,Y
+19-3022.00,Survey Researchers,2.B.3.j,Equipment Maintenance,Transferable,0.0,0.0,N,Y
+19-3022.00,Survey Researchers,2.B.3.k,Troubleshooting,Transferable,0.0,0.0,N,Y
+19-3022.00,Survey Researchers,2.B.3.l,Repairing,Transferable,0.0,0.0,N,Y
+19-3022.00,Survey Researchers,2.B.3.m,Quality Control Analysis,Transferable,1.62,0.23142857142857146,N,N
+19-3022.00,Survey Researchers,2.B.4.e,Judgment and Decision Making,Transferable,3.88,0.5542857142857143,N,N
+19-3022.00,Survey Researchers,2.B.4.g,Systems Analysis,Transferable,3.25,0.4642857142857143,N,N
+19-3022.00,Survey Researchers,2.B.4.h,Systems Evaluation,Transferable,3.5,0.5,N,N
+19-3022.00,Survey Researchers,2.B.5.a,Time Management,Transferable,3.62,0.5171428571428571,N,N
+19-3022.00,Survey Researchers,2.B.5.b,Management of Financial Resources,Transferable,1.0,0.14285714285714285,N,N
+19-3022.00,Survey Researchers,2.B.5.c,Management of Material Resources,Transferable,1.12,0.16,N,N
+19-3022.00,Survey Researchers,2.B.5.d,Management of Personnel Resources,Transferable,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.B.1.a,Social Perceptiveness,Transferable,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.B.1.b,Coordination,Transferable,3.12,0.44571428571428573,N,N
+27-1024.00,Graphic Designers,2.B.1.c,Persuasion,Transferable,3.12,0.44571428571428573,N,N
+27-1024.00,Graphic Designers,2.B.1.d,Negotiation,Transferable,3.12,0.44571428571428573,N,N
+27-1024.00,Graphic Designers,2.B.1.e,Instructing,Transferable,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.B.1.f,Service Orientation,Transferable,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.B.2.i,Complex Problem Solving,Transferable,3.12,0.44571428571428573,N,N
+27-1024.00,Graphic Designers,2.B.3.a,Operations Analysis,Transferable,2.75,0.39285714285714285,N,N
+27-1024.00,Graphic Designers,2.B.3.b,Technology Design,Transferable,1.88,0.26857142857142857,N,N
+27-1024.00,Graphic Designers,2.B.3.c,Equipment Selection,Transferable,0.12,0.017142857142857144,N,Y
+27-1024.00,Graphic Designers,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+27-1024.00,Graphic Designers,2.B.3.e,Programming,Transferable,1.38,0.19714285714285712,N,N
+27-1024.00,Graphic Designers,2.B.3.g,Operations Monitoring,Transferable,1.75,0.25,N,N
+27-1024.00,Graphic Designers,2.B.3.h,Operation and Control,Transferable,0.12,0.017142857142857144,N,Y
+27-1024.00,Graphic Designers,2.B.3.j,Equipment Maintenance,Transferable,0.0,0.0,N,Y
+27-1024.00,Graphic Designers,2.B.3.k,Troubleshooting,Transferable,0.0,0.0,N,Y
+27-1024.00,Graphic Designers,2.B.3.l,Repairing,Transferable,0.0,0.0,N,Y
+27-1024.00,Graphic Designers,2.B.3.m,Quality Control Analysis,Transferable,1.12,0.16,N,N
+27-1024.00,Graphic Designers,2.B.4.e,Judgment and Decision Making,Transferable,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.B.4.g,Systems Analysis,Transferable,2.75,0.39285714285714285,N,N
+27-1024.00,Graphic Designers,2.B.4.h,Systems Evaluation,Transferable,2.75,0.39285714285714285,N,N
+27-1024.00,Graphic Designers,2.B.5.a,Time Management,Transferable,3.0,0.42857142857142855,N,N
+27-1024.00,Graphic Designers,2.B.5.b,Management of Financial Resources,Transferable,1.12,0.16,N,N
+27-1024.00,Graphic Designers,2.B.5.c,Management of Material Resources,Transferable,1.12,0.16,N,N
+27-1024.00,Graphic Designers,2.B.5.d,Management of Personnel Resources,Transferable,2.5,0.35714285714285715,N,N
+27-3042.00,Technical Writers,2.B.1.a,Social Perceptiveness,Transferable,2.75,0.39285714285714285,N,N
+27-3042.00,Technical Writers,2.B.1.b,Coordination,Transferable,3.0,0.42857142857142855,N,N
+27-3042.00,Technical Writers,2.B.1.c,Persuasion,Transferable,2.88,0.4114285714285714,N,N
+27-3042.00,Technical Writers,2.B.1.d,Negotiation,Transferable,2.38,0.33999999999999997,N,N
+27-3042.00,Technical Writers,2.B.1.e,Instructing,Transferable,2.75,0.39285714285714285,N,N
+27-3042.00,Technical Writers,2.B.1.f,Service Orientation,Transferable,1.88,0.26857142857142857,N,N
+27-3042.00,Technical Writers,2.B.2.i,Complex Problem Solving,Transferable,3.0,0.42857142857142855,N,N
+27-3042.00,Technical Writers,2.B.3.a,Operations Analysis,Transferable,2.5,0.35714285714285715,N,N
+27-3042.00,Technical Writers,2.B.3.b,Technology Design,Transferable,0.38,0.054285714285714284,N,N
+27-3042.00,Technical Writers,2.B.3.c,Equipment Selection,Transferable,0.0,0.0,N,Y
+27-3042.00,Technical Writers,2.B.3.d,Installation,Transferable,0.0,0.0,N,Y
+27-3042.00,Technical Writers,2.B.3.e,Programming,Transferable,0.38,0.054285714285714284,N,N
+27-3042.00,Technical Writers,2.B.3.g,Operations Monitoring,Transferable,0.5,0.07142857142857142,N,N
+27-3042.00,Technical Writers,2.B.3.h,Operation and Control,Transferable,0.0,0.0,N,Y
+27-3042.00,Technical Writers,2.B.3.j,Equipment Maintenance,Transferable,0.0,0.0,N,Y
+27-3042.00,Technical Writers,2.B.3.k,Troubleshooting,Transferable,0.12,0.017142857142857144,N,Y
+27-3042.00,Technical Writers,2.B.3.l,Repairing,Transferable,0.0,0.0,N,Y
+27-3042.00,Technical Writers,2.B.3.m,Quality Control Analysis,Transferable,1.88,0.26857142857142857,N,N
+27-3042.00,Technical Writers,2.B.4.e,Judgment and Decision Making,Transferable,3.0,0.42857142857142855,N,N
+27-3042.00,Technical Writers,2.B.4.g,Systems Analysis,Transferable,2.12,0.3028571428571429,N,N
+27-3042.00,Technical Writers,2.B.4.h,Systems Evaluation,Transferable,1.25,0.17857142857142858,N,N
+27-3042.00,Technical Writers,2.B.5.a,Time Management,Transferable,3.0,0.42857142857142855,N,N
+27-3042.00,Technical Writers,2.B.5.b,Management of Financial Resources,Transferable,0.38,0.054285714285714284,N,N
+27-3042.00,Technical Writers,2.B.5.c,Management of Material Resources,Transferable,0.62,0.08857142857142856,N,N
+27-3042.00,Technical Writers,2.B.5.d,Management of Personnel Resources,Transferable,2.12,0.3028571428571429,N,N

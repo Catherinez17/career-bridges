@@ -1,0 +1,22 @@
+{
+  "raw": {
+    "onet_occupations": 1016,
+    "onet_essential_level_rows": 9100,
+    "onet_transferable_level_rows": 22750,
+    "crosswalk_rows": 1016,
+    "bls_pilot_rows": 10
+  },
+  "cleaning": {
+    "selected_occupations": 10,
+    "skill_dimensions_per_occupation": 35,
+    "selected_skill_rows": 350,
+    "duplicate_selected_skill_rows_removed": 0,
+    "suppressed_skill_estimates_retained_and_flagged": 16,
+    "not_relevant_skill_estimates_retained_and_flagged": 51,
+    "missing_job_zone": 0,
+    "missing_wage": 0,
+    "missing_growth": 0,
+    "missing_openings": 0,
+    "crosswalk_coverage_pct": 100.0
+  }
+}
