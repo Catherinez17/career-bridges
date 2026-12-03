@@ -477,6 +477,7 @@ function routeName(route) {
 
 function createChartSvg(container, label, height = 320, minWidth = 390) {
   const width = Math.max(minWidth, container.clientWidth || 470);
+  container.dataset.drawnWidth = String(container.clientWidth || 0);
   const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label });
   container.innerHTML = "";
   container.append(svg);
@@ -733,7 +734,8 @@ function renderComparison() {
       educationCell(row.occ),
     ];
     tr.append(nameCell);
-    cells.forEach((content) => { const td = htmlEl("td"); td.append(content); tr.append(td); });
+    const labels = ["New skills", "Typical pay", "Job growth", "Job openings", "Education & experience"];
+    cells.forEach((content, i) => { const td = htmlEl("td"); td.dataset.label = labels[i]; td.append(content); tr.append(td); });
     tbody.append(tr);
   });
   table.append(thead, tbody);
@@ -776,14 +778,17 @@ function renderLearnChart(rows) {
       tr.append(td);
     } else counts.forEach((gaps, k) => {
       const n = gaps.length;
-      const td = htmlEl("td", `learn-cell level-${Math.min(n, 4)}`, gaps.map((d) => d.skill_name).join(", "));
+      const td = htmlEl("td", `learn-cell level-${Math.min(n, 4)} ${n ? "" : "learn-empty"}`, gaps.map((d) => d.skill_name).join(", "));
+      td.dataset.label = `${SKILL_KINDS[k].plain} · ${n}`;
       // Tooltip: each skill's O*NET level (0–7) in your job → in this career, and the rise.
       const lvl = (id, skill) => (OCC.get(id).skills[skill] * 7).toFixed(1);
       if (n) td.dataset.tip = [`${SKILL_KINDS[k].plain} · level now → needed`, ...gaps.map((d) => `${d.skill_name}\t${lvl(state.current, d.skill_id)} → ${lvl(row.id, d.skill_id)} (+${(d.value * 7).toFixed(1)})`)].join("\n");
       tr.append(td);
     });
     const jump = row.direct.skillsNeeded ? biggestJump(row.direct.steps[0]) : null;
-    tr.append(htmlEl("td", "learn-jump", jump ? `${jump.name} +${jump.levels.toFixed(1)}` : "—"));
+    const jumpTd = htmlEl("td", "learn-jump", jump ? `${jump.name} +${jump.levels.toFixed(1)}` : "—");
+    jumpTd.dataset.label = "Biggest jump";
+    tr.append(jumpTd);
     tbody.append(tr);
   });
   table.append(thead, tbody);
@@ -818,19 +823,29 @@ function renderSensitivity() {
   const rowGap = 36;
   const top = 34;
   const height = top + (ids.length - 1) * rowGap + 18;
-  const { svg, width } = createChartSvg(container, "Rank of each career on each measure, one line per career", height, 640);
-  const left = 330;
-  const right = 330;
+  const { svg, width } = createChartSvg(container, "Rank of each career on each measure, one line per career", height, 300);
+  // Narrow screens: no room for names beside the chart, so nodes carry a letter (A, B, …), ranks are
+  // labeled on the left, and a key under the chart names each letter.
+  const narrow = width < 640;
+  const letter = (id) => String.fromCharCode(65 + ids.indexOf(id));
+  const left = narrow ? 40 : Math.min(330, width * 0.25);
+  const right = narrow ? 40 : Math.min(330, width * 0.25);
   const x = (i) => linear(i, 0, RANK_MEASURES.length - 1, left, width - right);
   const y = (rank) => top + (rank - 1) * rowGap;
   for (let rank = 1; rank <= ids.length; rank += 1) {
     svg.append(svgEl("line", { x1: x(0), x2: x(RANK_MEASURES.length - 1), y1: y(rank), y2: y(rank), class: "grid-line" }));
   }
+  if (narrow) {
+    for (let rank = 1; rank <= ids.length; rank += 1) svg.append(svgEl("text", { x: 4, y: y(rank) + 4, class: "bump-ranklabel" }, `#${rank}`));
+  }
   RANK_MEASURES.forEach((m, i) => {
     svg.append(svgEl("line", { x1: x(i), x2: x(i), y1: top - 8, y2: y(ids.length) + 8, class: "bump-axis" }));
-    svg.append(svgEl("text", { x: x(i), y: 14, "text-anchor": "middle", class: "bump-head" }, m.label));
+    const anchor = narrow && i === 0 ? "start" : narrow && i === RANK_MEASURES.length - 1 ? "end" : "middle";
+    const hx = narrow && i === 0 ? x(i) - 12 : narrow && i === RANK_MEASURES.length - 1 ? x(i) + 12 : x(i);
+    svg.append(svgEl("text", { x: hx, y: 14, "text-anchor": anchor, class: "bump-head" }, m.label));
   });
-  const fit = (text) => (text.length > 50 ? `${text.slice(0, 49)}…` : text);
+  const maxChars = Math.max(12, Math.floor((left - 24) / 6));
+  const fit = (text) => (text.length > maxChars ? `${text.slice(0, maxChars - 1)}…` : text);
   const last = RANK_MEASURES.length - 1;
   // Unselected lines first so the selected career is drawn on top.
   [...ids].sort((a, b) => (a === state.selectedTarget) - (b === state.selectedTarget)).forEach((id) => {
@@ -842,17 +857,32 @@ function renderSensitivity() {
     RANK_MEASURES.forEach((_, i) => {
       const r = ranks[i].get(id);
       g.append(svgEl("circle", { cx: x(i), cy: y(r), r: 9, class: "bump-node" }));
-      g.append(svgEl("text", { x: x(i), y: y(r) + 3.5, "text-anchor": "middle", class: "bump-rank" }, String(r)));
+      g.append(svgEl("text", { x: x(i), y: y(r) + 3.5, "text-anchor": "middle", class: "bump-rank" }, narrow ? letter(id) : String(r)));
     });
-    const name = fit(shortTitle(OCC.get(id).title));
-    g.append(svgEl("text", { x: x(0) - 16, y: y(ranks[0].get(id)) + 4, "text-anchor": "end", class: "bump-label" }, name));
-    g.append(svgEl("text", { x: x(last) + 16, y: y(ranks[last].get(id)) + 4, class: "bump-label" }, name));
+    if (!narrow) {
+      const name = fit(shortTitle(OCC.get(id).title));
+      g.append(svgEl("text", { x: x(0) - 16, y: y(ranks[0].get(id)) + 4, "text-anchor": "end", class: "bump-label" }, name));
+      g.append(svgEl("text", { x: x(last) + 16, y: y(ranks[last].get(id)) + 4, class: "bump-label" }, name));
+    }
     const growth = OCC.get(id).employment_change_percent_2025_35;
     g.setAttribute("data-tip", [OCC.get(id).title, ...RANK_MEASURES.map((m, i) => `${m.label}\t#${ranks[i].get(id)} · ${m.fmt(m.value(id))}`), ...(isNumber(growth) ? [`Job growth\t${fmtBlsPercent(growth)} by 2035`] : []), ...(OCC.get(id).typical_education ? [`Education\t${OCC.get(id).typical_education}`] : [])].join("\n"));
     g.addEventListener("click", () => selectTarget(id));
     g.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectTarget(id); } });
     svg.append(g);
   });
+  if (narrow) {
+    const key = htmlEl("ul", "bump-key");
+    ids.forEach((id) => {
+      const li = htmlEl("li", id === state.selectedTarget ? "selected" : "");
+      const button = htmlEl("button", "", "");
+      button.type = "button";
+      button.append(htmlEl("span", "bump-key-letter", letter(id)), document.createTextNode(OCC.get(id).title));
+      button.addEventListener("click", () => selectTarget(id));
+      li.append(button);
+      key.append(li);
+    });
+    container.append(key);
+  }
   const missing = state.targets.length - ids.length;
   $("#sensitivity-note").textContent = missing ? `${missing} career${missing === 1 ? "" : "s"} without BLS pay or openings not shown.` : "";
 }
@@ -939,7 +969,9 @@ function renderSkillLadder() {
     return;
   }
   // Rows grouped by O*NET skill category (same categories as the comparison table).
-  const rowH = 32;
+  // Narrow screens: the skill name sits above its line, so the whole width is left for the 0–7 scale.
+  const narrow = (container.clientWidth || 470) < 560;
+  const rowH = narrow ? 44 : 32;
   const headH = 34;
   const items = [];
   SKILL_KINDS.forEach((kind, k) => {
@@ -952,12 +984,13 @@ function renderSkillLadder() {
     items.push({ head: "Smaller increases (under one level, not counted)" });
     minor.slice(0, 10).forEach((row) => items.push({ row }));
   }
-  const margin = { top: 58, right: hasStone ? 190 : 64, bottom: 36, left: 236 };
+  const margin = narrow ? { top: 58, right: hasStone ? 16 : 44, bottom: 36, left: 16 } : { top: 58, right: hasStone ? 190 : 64, bottom: 36, left: 236 };
   const height = margin.top + margin.bottom + items.reduce((sum, it) => sum + (it.head ? headH : rowH), 0);
-  const { svg, width } = createChartSvg(container, hasStone ? "Skill levels now, at the stepping-stone job, and at the target" : "Skill levels now and at the target", height, 460);
+  const { svg, width } = createChartSvg(container, hasStone ? "Skill levels now, at the stepping-stone job, and at the target" : "Skill levels now and at the target", height, 300);
   const plotW = width - margin.left - margin.right;
   const x = (level) => linear(level, 0, 7, margin.left, margin.left + plotW);
-  [[0, "0 · none"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7 · expert"]].forEach(([level, label]) => {
+  const shortTicks = plotW < 560;
+  [[0, shortTicks ? "0" : "0 · none"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, shortTicks ? "7" : "7 · expert"]].forEach(([level, label]) => {
     const anchor = level === 7 ? "end" : level === 0 ? "start" : "middle";
     svg.append(svgEl("line", { x1: x(level), x2: x(level), y1: margin.top - 4, y2: height - margin.bottom + 2, class: "grid-line" }));
     svg.append(svgEl("text", { x: x(level), y: margin.top - 10, "text-anchor": anchor, class: "tick-label" }, label));
@@ -971,7 +1004,7 @@ function renderSkillLadder() {
     svg.append(svgEl("text", { x: lx + 16, y: 20, class: "tick-label" }, label));
     lx += label.length * 6.2 + 34;
   });
-  if (hasStone) svg.append(svgEl("text", { x: width - margin.right + 12, y: margin.top - 12, class: "tick-label" }, "How much of the gap it covers"));
+  if (hasStone && !narrow) svg.append(svgEl("text", { x: width - margin.right + 12, y: margin.top - 12, class: "tick-label" }, "How much of the gap it covers"));
 
   let cursor = margin.top;
   const ladderGroups = [];
@@ -984,7 +1017,7 @@ function renderSkillLadder() {
       return;
     }
     const row = item.row;
-    const cy = cursor + rowH / 2;
+    const cy = cursor + rowH / 2 + (narrow ? 8 : 0);
     cursor += rowH;
     const g = svgEl("g", { class: `ladder-row ${row.major ? "counted" : "minor"}`, tabindex: 0 });
     g.dataset.skill = row.skill.skill_id;
@@ -992,8 +1025,11 @@ function renderSkillLadder() {
     const explain = () => { renderSkillExplain(row, occs); markExplained(ladderGroups, row.skill.skill_id); };
     g.addEventListener("pointerenter", explain);
     g.addEventListener("focus", explain);
-    g.append(svgEl("rect", { x: 0, y: cy - rowH / 2, width, height: rowH, class: "ladder-hit" }));
-    g.append(svgEl("text", { x: margin.left - 12, y: cy + 4, "text-anchor": "end", class: `ladder-label ${row.major ? "counted" : ""}` }, `${row.skill.skill_name}${row.lowPrecision ? " †" : ""}`));
+    g.append(svgEl("rect", { x: 0, y: cy - rowH / 2 - (narrow ? 8 : 0), width, height: rowH, class: "ladder-hit" }));
+    const coverText = hasStone ? (row.coverage === null ? "only the stepping-stone needs this" : `covers ${fmtShare(row.coverage)}`) : "";
+    const name = `${row.skill.skill_name}${row.lowPrecision ? " †" : ""}`;
+    if (narrow) g.append(svgEl("text", { x: margin.left - 8, y: cy - 12, class: `ladder-label ${row.major ? "counted" : ""}` }, hasStone ? `${name} · ${coverText}` : name));
+    else g.append(svgEl("text", { x: margin.left - 12, y: cy + 4, "text-anchor": "end", class: `ladder-label ${row.major ? "counted" : ""}` }, name));
     const x0 = x(row.now);
     const x1 = x(row.target);
     // The required climb: now → target.
@@ -1009,7 +1045,7 @@ function renderSkillLadder() {
       drawLadderMark(g, row.major ? "target" : "target-minor", x1, cy);
       drawLadderMark(g, "now", x0, cy);
       drawLadderMark(g, onlyStone ? "stone-extra" : "stone", xs, cy);
-      g.append(svgEl("text", { x: width - margin.right + 12, y: cy + 4, class: `stone-status ${onlyStone ? "extra" : ""}` }, onlyStone ? "only the stepping-stone needs this" : `covers ${fmtShare(row.coverage)}`));
+      if (!narrow) g.append(svgEl("text", { x: width - margin.right + 12, y: cy + 4, class: `stone-status ${onlyStone ? "extra" : ""}` }, coverText));
     } else {
       drawLadderMark(g, "now", x0, cy);
       drawLadderMark(g, row.major ? "target" : "target-minor", x1, cy);
@@ -1472,7 +1508,13 @@ function renderStoneTable() {
       entryContent = educationCell(occ);
     }
     tr.append(name);
-    [routeWrap, extraCell, payContent, jumpCell, entryContent].forEach((content) => { const td = htmlEl("td"); td.append(content); tr.append(td); });
+    const labels = ["How the learning splits", "Extra learning", "Stepping-stone pay", "Biggest jump", "Education & experience"];
+    [routeWrap, extraCell, payContent, jumpCell, entryContent].forEach((content, i) => {
+      const td = htmlEl("td", isDirect && (i === 2 || i === 4) ? "not-applicable" : "");
+      td.dataset.label = labels[i];
+      td.append(content);
+      tr.append(td);
+    });
     tbody.append(tr);
   };
 
@@ -1676,7 +1718,22 @@ function renderAll() {
   writeHash();
 }
 
+// Charts are drawn to their container's width, so redraw them when a chart container's width changes
+// (window resize, phone rotation, or a late layout).
+let resizeTimer = null;
+function watchChartWidths() {
+  if (typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver((entries) => {
+    const changed = entries.some((entry) => Math.abs(entry.target.clientWidth - Number(entry.target.dataset.drawnWidth || 0)) > 4);
+    if (!changed) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (currentStep !== "setup" && analysisAvailable() && state.targets.length) renderAnalysis(); }, 120);
+  });
+  ["#sensitivity-chart", "#skill-ladder"].forEach((selector) => observer.observe($(selector)));
+}
+
 function bindControls() {
+  watchChartWidths();
   ["current", "target"].forEach((mode) => {
     const input = $(`#${mode}-search`);
     input.addEventListener("focus", () => {

@@ -549,3 +549,73 @@ button[data-tip], tr[data-tip], g[data-tip], .suggestion-card[data-tip], .sort-h
 .panel-sub { color: var(--ink); }
 .route-def { margin: 2px 8px 4px; color: var(--ink); font-size: .76rem; }
 .route-first { display: block; color: var(--muted); font-size: .66rem; font-weight: 600; }
+
+/* ---------- Small screens ---------- */
+.bump-ranklabel { fill: var(--muted); font-size: 10.5px; font-weight: 760; }
+.bump-key { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; font-size: .74rem; }
+.bump-key button { display: flex; align-items: baseline; gap: 8px; width: 100%; border: 0; background: none; padding: 3px 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.bump-key-letter { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border: 2px solid #a9b6be; border-radius: 50%; font-size: .64rem; font-weight: 800; color: var(--muted); }
+.bump-key li.selected button { color: var(--blue); font-weight: 760; }
+.bump-key li.selected .bump-key-letter { border-color: var(--blue); background: var(--blue); color: white; }
+
+/* Tablets and small laptops: wide tables scroll sideways with the career column fixed, and a fade
+   on the right edge shows there is more to see. */
+@media (max-width: 1100px) {
+  .comparison-wrap {
+    background: linear-gradient(to right, var(--panel) 30%, rgba(255, 255, 255, 0)) left / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--panel) 30%, rgba(255, 255, 255, 0)) right / 24px 100% no-repeat local,
+      linear-gradient(to left, rgba(23, 39, 51, .14), rgba(23, 39, 51, 0)) right / 14px 100% no-repeat scroll;
+  }
+  .comparison thead th:first-child, .comparison tbody th { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+  .comparison tbody tr.selected th { background: var(--blue-soft); }
+  .learn-chart { overflow-x: auto; }
+  .learn-grid tbody th { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+}
+
+/* Phones: each table row becomes a card, one labeled line per column. */
+@media (max-width: 640px) {
+  .comparison-wrap { overflow: visible; padding: 0; background: none; }
+  .comparison, .stone-table { min-width: 0; }
+  .comparison, .comparison tbody, .comparison tr, .comparison td, .comparison tbody th { display: block; width: auto; }
+  .comparison thead tr { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 10px; }
+  .comparison thead th { display: block; padding: 0; border: 0; }
+  .comparison thead th:first-child, .comparison thead th:not(:has(.sort-header)) { display: none; }
+  .comparison thead .col-hint, .comparison thead .info { display: none; }
+  .comparison thead .sort-header { border: 1px solid var(--line-strong); padding: 4px 8px; font-size: .7rem; }
+  .comparison thead .sort-header.active { border-color: var(--blue); }
+  .comparison thead tr::before { content: "Sort by"; align-self: center; color: var(--muted); font-size: .7rem; font-weight: 700; }
+  .comparison tbody tr { padding: 10px 12px 12px; }
+  .comparison tbody th, .comparison thead th:first-child, .comparison tbody tr.selected th { position: static; background: none; }
+  .comparison tbody th { padding: 0 0 6px; }
+  .comparison td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 10px; align-items: start; padding: 6px 0; border-top: 1px dashed var(--line); }
+  .comparison td::before { content: attr(data-label); color: var(--muted); font-size: .68rem; font-weight: 700; line-height: 1.3; padding-top: 2px; }
+  .comparison td .bar-cell, .route-cell { min-width: 0; }
+  .comparison td.not-applicable { display: none; }
+  .stone-table .divider-row td, .stone-table .fold-head td { display: block; border-top: 0; }
+  .stone-table .divider-row td::before { content: none; }
+  .stone-table .fold-row td { padding: 4px 0 4px 10px; }
+  .stone-table .fold-head td { padding: 14px 0 2px; }
+  .stone-table-wrap { padding: 4px 4px 14px; }
+
+  /* Heatmap: one block per career, listing only the skill groups with something to raise. */
+  .learn-grid, .learn-grid tbody, .learn-grid tr, .learn-grid td, .learn-grid tbody th { display: block; }
+  .learn-grid { border-spacing: 0; }
+  .learn-grid thead { display: none; }
+  .learn-grid tbody tr { padding: 10px 0; border-top: 1px solid var(--line); }
+  .learn-grid .learn-career { max-width: none; min-width: 0; padding: 0 0 6px; }
+  .learn-grid tbody th { position: static; background: none; }
+  .learn-grid tbody tr.selected th { padding-left: 8px; }
+  .learn-cell { width: auto; min-width: 0; height: auto; margin: 0 0 3px; }
+  .learn-cell.learn-empty { display: none; }
+  .learn-cell::before { content: attr(data-label); display: block; font-size: .64rem; font-weight: 700; opacity: .8; margin-bottom: 1px; }
+  .learn-cell.learn-none::before { content: none; }
+  .learn-grid td.learn-jump { padding: 4px 0 0; white-space: normal; }
+  .learn-grid td.learn-jump::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 700; font-size: .68rem; }
+  .learn-block, .sensitivity-block { padding-left: 12px; padding-right: 12px; }
+
+  /* Level examples: not pinned (it would cover half the screen); text under the level. */
+  .skill-explain { position: static; min-height: 0; margin: 10px 8px 4px; box-shadow: none; }
+  .explain-item { grid-template-columns: 52px minmax(0, 1fr); row-gap: 1px; }
+  .explain-tag { grid-column: 2; }
+  .ladder-panel .chart { padding: 8px 4px 4px; }
+}

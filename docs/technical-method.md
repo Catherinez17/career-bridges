@@ -144,6 +144,18 @@ The views follow the order of the decision and are split into three steps on one
 - Skill change is shown as levels on the 0–7 scale with both endpoints visible.
 - Earlier iterations used a trade-off scatterplot, a skill-gap matrix, colour-coded careers, and a pay-height route chart. User testing found them hard to read at first glance (overplotting with integer counts, rotated labels, too many simultaneous encodings), so their information was moved into the table, the route boxes, and the skill ladder.
 
+**Small screens.** A peer test on a phone showed only the first column of the route table. Content is never dropped on small screens; only its arrangement changes.
+
+- *Tablets and small laptops (≤ 1100 px).* Wide tables scroll sideways with the career column fixed, and a fade on the right edge shows there is more to see.
+- *Phones (≤ 640 px).*
+  - *Comparison and route tables.* Each row becomes a card with one labeled line per column, and the sort headers become a row of "Sort by" buttons.
+  - *Heatmap.* Each career lists only the skill groups it needs.
+  - *Rank chart.* It keeps its lines, but the career names move out of the margins: nodes carry a letter, ranks are labeled on the left, and a key under the chart names each letter.
+  - *Skill chart.* Each skill's name is placed above its line, so the full width is left for the 0–7 scale.
+  - *Level-example box.* It is no longer pinned.
+- *Redrawing.* Charts are redrawn whenever their container's width changes.
+- *Touch.* A tap opens a tooltip; tapping elsewhere closes it.
+
 ## 7. Reproducibility and limitations
 
 - `notebooks/01_full_data_inventory.ipynb` audits the official raw workbooks and crosswalk coverage.

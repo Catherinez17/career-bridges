@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Take desktop and mobile screenshots of the three dashboard steps with the built-in sample.
+# Take desktop (1440 px) and tablet (840 px) screenshots of the three dashboard steps with the built-in sample.
 # Usage: start a server in the project root (python3 -m http.server 8000), then run qa/screenshots.sh.
 # Set CHROME to the Chrome or Chromium binary if it is not in the default macOS location.
+# Headless Chrome does not lay out windows narrower than about 500 px, so check the phone layout
+# (640 px and below) in a browser's device mode instead.
 set -euo pipefail
 cd "$(dirname "$0")"
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
@@ -12,7 +14,7 @@ shoot() { # name, width, height, step
     --window-size="$2,$3" --virtual-time-budget=5000 --screenshot="$1.png" "$BASE#$4?$SAMPLE" 2>/dev/null
 }
 for step in setup compare route; do
-  shoot "desktop-$step" 1440 2400 "$step"
-  shoot "mobile-$step" 390 2400 "$step"
+  shoot "desktop-$step" 1440 2600 "$step"
+  shoot "tablet-$step" 840 3200 "$step"
 done
 echo "Wrote $(ls -1 ./*.png | wc -l | tr -d ' ') screenshots to qa/"
