@@ -10,16 +10,17 @@ const DEFAULTS = {
   sortAsc: null, // null = the column's natural direction; clicking the active header flips it
 };
 
-// Sample: a cashier weighing five realistic moves. Together they show every kind of result:
-// a stepping-stone that splits the climb (bookkeeping clerk, accountant), one whose first step is
-// most of the climb (food service manager via retail supervisor), one that leaves most of it for
-// afterwards (licensed practical nurse via pharmacy aide), and none at all (dental assistant).
+// Sample: an IT help-desk worker (computer user support) weighing five computer careers. Together they
+// show every kind of result: a stepping-stone that splits the learning evenly (systems analyst), one that
+// covers most of it (IT project manager via IT manager), one that leaves most for afterwards (IT manager
+// via security analyst), no good stepping-stone at all (software developer), and nothing new to learn
+// (information security analyst).
 const SAMPLE = {
-  current: "41-2011.00",
-  targets: ["43-3031.00", "13-2011.00", "11-9051.00", "29-2061.00", "31-9091.00"],
-  selectedTarget: "43-3031.00",
+  current: "15-1232.00",
+  targets: ["15-1211.00", "15-1252.00", "11-3021.00", "15-1299.09", "15-1212.00"],
+  selectedTarget: "15-1211.00",
   selectedRoute: null,
-  profileOccupation: "41-2011.00",
+  profileOccupation: "15-1232.00",
 };
 
 const state = structuredClone(DEFAULTS);
@@ -456,9 +457,9 @@ function bridgeAcceptable(bridge) {
 
 function splitVerdict(route) {
   const [first, second] = route.stepShares;
-  if (first >= STEP_MOST_SHARE) return { key: "first", text: "Getting the stepping-stone job is itself most of the climb" };
-  if (second >= STEP_MOST_SHARE) return { key: "second", text: "Most of the climb is still left after the stepping-stone job" };
-  return { key: "split", text: "Splits the climb into two smaller steps" };
+  if (first >= STEP_MOST_SHARE) return { key: "first", text: "The job in between covers most of the learning" };
+  if (second >= STEP_MOST_SHARE) return { key: "second", text: "Most of the learning comes after the job in between" };
+  return { key: "split", text: "Splits the learning into two smaller steps" };
 }
 
 // ---------------------------------------------------------------------------
@@ -471,7 +472,7 @@ const WARN = "#b85f24";
 let showMinorSkills = false;
 
 function routeName(route) {
-  return route.bridgeId ? "Take a stepping-stone job first" : "Go directly";
+  return route.bridgeId ? "Take a stepping-stone job first" : "Go straight there";
 }
 
 function createChartSvg(container, label, height = 320, minWidth = 390) {
@@ -511,12 +512,12 @@ function belowFloor(occupation) {
 
 // O*NET's six skill categories, read from the skill's content-model ID.
 const SKILL_KINDS = [
-  { prefix: "2.A", short: "Basic", name: "Basic skills (reading, writing, math, learning)" },
-  { prefix: "2.B.1", short: "Social", name: "Social skills" },
-  { prefix: "2.B.2", short: "Problem", name: "Complex problem solving" },
-  { prefix: "2.B.3", short: "Tech", name: "Technical skills" },
-  { prefix: "2.B.4", short: "Systems", name: "Systems skills (judgment, analysis)" },
-  { prefix: "2.B.5", short: "Manage", name: "Resource management (money, people, time)" },
+  { prefix: "2.A", short: "Basic", plain: "Reading, writing & math", name: "Basic skills (reading, writing, math, learning)" },
+  { prefix: "2.B.1", short: "Social", plain: "Working with people", name: "Social skills" },
+  { prefix: "2.B.2", short: "Problem", plain: "Problem solving", name: "Complex problem solving" },
+  { prefix: "2.B.3", short: "Tech", plain: "Technical & equipment", name: "Technical skills" },
+  { prefix: "2.B.4", short: "Systems", plain: "Judgment & analysis", name: "Systems skills (judgment, analysis)" },
+  { prefix: "2.B.5", short: "Manage", plain: "Managing resources", name: "Resource management (money, people, time)" },
 ];
 const skillKind = (skillId) => SKILL_KINDS.findIndex((k) => skillId.startsWith(`${k.prefix}.`));
 // Employment-weighted projected growth across all occupations in the data (set in start()).
@@ -685,7 +686,7 @@ function renderComparison() {
   const container = $("#comparison-table");
   container.innerHTML = "";
   const rows = comparisonRows();
-  $("#comparison-title").textContent = "Your careers side by side";
+  $("#comparison-title").textContent = "Goal careers compared";
   const maxSkills = Math.max(1, ...rows.map((d) => d.direct.skillsNeeded));
   const maxPay = Math.max(1, ...rows.map((d) => d.occ.median_annual_wage_2025).filter(isNumber), state.currentSalary || 0) * 1.08;
   const growthSpan = Math.max(10, ...rows.map((d) => Math.abs(d.occ.employment_change_percent_2025_35)).filter(isNumber), Math.abs(averageGrowth || 0)) * 1.1;
@@ -716,7 +717,7 @@ function renderComparison() {
     nameButton.append(htmlEl("span", "career-name", row.occ.title));
     nameButton.addEventListener("click", (event) => { event.stopPropagation(); selectTarget(row.id); });
     // Moving on to the details is always an explicit choice, never a side effect of selecting.
-    const details = htmlEl("button", "see-route", "Route & skills →");
+    const details = htmlEl("button", "see-route", "Plan this move →");
     details.type = "button";
     details.addEventListener("click", (event) => { event.stopPropagation(); openRoute(row.id); });
     nameCell.append(nameButton, details);
@@ -753,12 +754,12 @@ function renderLearnChart(rows) {
   const head = document.createElement("tr");
   head.append(htmlEl("th", "learn-career", ""));
   SKILL_KINDS.forEach((kind) => {
-    const th = htmlEl("th", "learn-kind", kind.short);
-    th.dataset.tip = kind.name;
+    const th = htmlEl("th", "learn-kind", kind.plain);
+    th.dataset.tip = `O*NET group: ${kind.name}`;
     th.scope = "col";
     head.append(th);
   });
-  head.append(htmlEl("th", "learn-jump", "Biggest single jump"));
+  head.append(htmlEl("th", "learn-jump", "Biggest jump"));
   thead.append(head);
   const tbody = document.createElement("tbody");
   rows.forEach((row) => {
@@ -768,15 +769,21 @@ function renderLearnChart(rows) {
     name.scope = "row";
     tr.append(name);
     const counts = SKILL_KINDS.map(() => []);
-    neededSkills(row.direct).forEach((d) => { const k = skillKind(d.skill_id); if (k >= 0) counts[k].push(d.skill_name); });
-    counts.forEach((names, k) => {
-      const n = names.length;
-      const td = htmlEl("td", `learn-cell level-${Math.min(n, 4)}`, n ? String(n) : "");
-      td.dataset.tip = n ? `${SKILL_KINDS[k].name} · ${n}\n${names.join("\n")}` : `${SKILL_KINDS[k].name}: nothing to raise`;
+    neededSkills(row.direct).forEach((d) => { const k = skillKind(d.skill_id); if (k >= 0) counts[k].push(d); });
+    if (!row.direct.skillsNeeded) {
+      const td = htmlEl("td", "learn-cell learn-none", "Nothing new to learn: your job already uses these skills at this level");
+      td.colSpan = SKILL_KINDS.length;
+      tr.append(td);
+    } else counts.forEach((gaps, k) => {
+      const n = gaps.length;
+      const td = htmlEl("td", `learn-cell level-${Math.min(n, 4)}`, gaps.map((d) => d.skill_name).join(", "));
+      // Tooltip: each skill's O*NET level (0–7) in your job → in this career, and the rise.
+      const lvl = (id, skill) => (OCC.get(id).skills[skill] * 7).toFixed(1);
+      if (n) td.dataset.tip = [`${SKILL_KINDS[k].plain} · level now → needed`, ...gaps.map((d) => `${d.skill_name}\t${lvl(state.current, d.skill_id)} → ${lvl(row.id, d.skill_id)} (+${(d.value * 7).toFixed(1)})`)].join("\n");
       tr.append(td);
     });
     const jump = row.direct.skillsNeeded ? biggestJump(row.direct.steps[0]) : null;
-    tr.append(htmlEl("td", "learn-jump", jump ? `${jump.name} +${jump.levels.toFixed(1)} levels` : "None"));
+    tr.append(htmlEl("td", "learn-jump", jump ? `${jump.name} +${jump.levels.toFixed(1)}` : "—"));
     tbody.append(tr);
   });
   table.append(thead, tbody);
@@ -871,7 +878,7 @@ function payVersusNow(occ) {
 
 function renderRoutes() {
   const target = OCC.get(state.selectedTarget);
-  $("#route-title").textContent = `How could you get to ${target.title}?`;
+  $("#route-title").textContent = `From your job to ${target.title}`;
   const routes = routeChoices();
   if (!routes.some((d) => d.key === state.selectedRoute)) state.selectedRoute = routes[0].key;
 }
@@ -903,8 +910,8 @@ function renderSkillLadder() {
   const occs = route.ids.map((id) => OCC.get(id));
   const hasStone = Boolean(route.bridgeId);
   $("#ladder-title").textContent = hasStone
-    ? `Does ${shortTitle(occs[1].title)} move you toward ${shortTitle(occs.at(-1).title)}?`
-    : `Which skills would you need to raise for ${shortTitle(occs.at(-1).title)}?`;
+    ? `Skills to raise: your job → ${shortTitle(occs[1].title)} → ${shortTitle(occs.at(-1).title)}`
+    : `Skills to raise for ${shortTitle(occs.at(-1).title)}`;
   const rows = DATA.skills.map((skill) => {
     const levels = occs.map((occ) => occ.skills[skill.skill_id] * 7);
     const now = levels[0];
@@ -938,7 +945,7 @@ function renderSkillLadder() {
   SKILL_KINDS.forEach((kind, k) => {
     const group = major.filter((d) => skillKind(d.skill.skill_id) === k);
     if (!group.length) return;
-    items.push({ head: `${kind.name} · ${group.length}` });
+    items.push({ head: `${kind.plain} · ${group.length}` });
     group.forEach((row) => items.push({ row }));
   });
   if (showMinorSkills && minor.length) {
@@ -964,7 +971,7 @@ function renderSkillLadder() {
     svg.append(svgEl("text", { x: lx + 16, y: 20, class: "tick-label" }, label));
     lx += label.length * 6.2 + 34;
   });
-  if (hasStone) svg.append(svgEl("text", { x: width - margin.right + 12, y: margin.top - 12, class: "tick-label" }, "Share of the climb it covers"));
+  if (hasStone) svg.append(svgEl("text", { x: width - margin.right + 12, y: margin.top - 12, class: "tick-label" }, "How much of the gap it covers"));
 
   let cursor = margin.top;
   const ladderGroups = [];
@@ -1368,7 +1375,7 @@ function renderStoneTable() {
   wrap.innerHTML = "";
   const routes = allRoutes(state.selectedTarget);
   const direct = routes[0];
-  const { acceptable, little, long, excluded } = stoneTiers(state.selectedTarget);
+  const { acceptable, little, long } = stoneTiers(state.selectedTarget);
   const candidates = routes.slice(1);
   wrap.hidden = false;
   if (!direct.skillsNeeded) {
@@ -1383,28 +1390,18 @@ function renderStoneTable() {
   const scaleMax = 1 + Math.min(1, Math.max(BRIDGE_MAX_DETOUR, ...shown.map(detourShare)));
   const at = (v) => `${(Math.min(v, scaleMax) / scaleMax) * 100}%`;
 
-  wrap.append(htmlEl("h3", "stone-table-title", `Ways to get there (${1 + acceptable.length})`));
-  // Facts about what is and is not listed; no advice.
-  // One compact line of facts about what is and is not listed; no advice.
+  // Only what the table shows; folded groups are counted on their own toggles below the table.
   const facts = htmlEl("p", "route-note stone-facts");
   if (!candidates.length) facts.append(document.createTextNode("No job is related to both ends in O*NET, so there is no stepping-stone route."));
-  else {
-    const parts = [`${acceptable.length || "No"} stepping-stone${acceptable.length === 1 ? "" : "s"} shown`];
-    if (little.length) parts.push(`${little.length} with a first step under 25%`);
-    if (long.length) parts.push(`${long.length} long detour${long.length === 1 ? "" : "s"} (25–100% extra)`);
-    facts.append(document.createTextNode(parts.join(" · ")));
-    if (excluded.length) {
-      facts.append(document.createTextNode(` · ${excluded.length} left out `), infoIcon("Left out\nMore than double the learning, or\nbarely closer to the target at the stone"));
-    }
-  }
+  else facts.append(document.createTextNode(`${acceptable.length || "No"} stepping-stone job${acceptable.length === 1 ? "" : "s"} shown`));
   wrap.append(facts);
   const table = htmlEl("table", "comparison stone-table");
   const thead = document.createElement("thead");
   const head = document.createElement("tr");
   head.append(
     stoneHeader(null, "Route", ""),
-    stoneHeader("even", "Route shape", "○ you  ◆ stepping-stone  ● target", "Route shape\nLine length = learning needed\nPast the dashed tick = more than going directly\nSort: most even split first"),
-    stoneHeader("extra", "Extra learning", "only the stepping-stone needs", "Extra learning\nWhat the stepping-stone needs but the target doesn't\nShare of going directly · over 25% = long detour"),
+    stoneHeader("even", "How the learning splits", "○ you  ◆ stepping-stone  ● target", "How the learning splits\nLine length = learning needed\nPast the dashed tick = more than going straight there\nSort: most even split first"),
+    stoneHeader("extra", "Extra learning", "skills only the stepping-stone needs", "Extra learning\nWhat the stepping-stone needs but the target doesn't\nShare of going straight there · over 25% = long detour"),
     stoneHeader("pay", "Stepping-stone pay", "● median  | yours", "Stepping-stone pay\nBLS 2025 median\nOrange: below your salary or minimum"),
     stoneHeader(null, "Biggest jump", "one skill", "Biggest jump\nLargest single-skill increase on the route\nStep 1: before the stepping-stone · step 2: after"),
     stoneHeader(null, "Education & experience", "for the stepping-stone", "Education & experience\nBLS typical entry path of the stepping-stone job\nNot a hard requirement"),
@@ -1448,16 +1445,18 @@ function renderStoneTable() {
     name.scope = "row";
     const button = htmlEl("button", "career-button");
     button.type = "button";
-    button.append(htmlEl("span", "career-name", isDirect ? "Go directly" : `Via ${occ.title}`));
+    const label = htmlEl("span", "career-name");
+    label.append(htmlEl("small", "route-first", isDirect ? "Go straight to" : "First work as"), document.createTextNode(isDirect ? OCC.get(state.selectedTarget).title : occ.title));
+    button.append(label);
     button.addEventListener("click", (event) => { event.stopPropagation(); chooseRoute(route.key); });
     name.append(button);
 
     const routeWrap = htmlEl("div", "bar-cell route-cell");
     routeWrap.append(routeGlyph(route));
-    if (isDirect) cellText(routeWrap, route.skillsNeeded === 1 ? "1 new skill, in one step" : `All ${route.skillsNeeded} new skills in one step`, "");
-    else cellText(routeWrap, `${fmtShare(route.stepShares[0])} before · ${fmtShare(route.stepShares[1])} after`, helpsEarly(route) ? { split: "Two smaller steps", first: "The job itself is most of the climb", second: "Most of the climb comes after" }[splitVerdict(route).key] : "First step under 25%");
+    if (isDirect) cellText(routeWrap, route.skillsNeeded === 1 ? "1 new skill, all at once" : `All ${route.skillsNeeded} new skills at once`, "");
+    else cellText(routeWrap, `${fmtShare(route.stepShares[0])} learned there · ${fmtShare(route.stepShares[1])} after`, folded ? "" : { split: "Two smaller steps", first: "That job covers most of it", second: "Most of it comes after" }[splitVerdict(route).key]);
     const extra = isDirect ? 0 : detourShare(route);
-    const extraCell = cellText(htmlEl("div", "bar-cell"), extra >= 0.005 ? `+${fmtShare(extra)}` : "None", tooLong ? "Long detour" : "");
+    const extraCell = cellText(htmlEl("div", "bar-cell"), extra >= 0.005 ? `+${fmtShare(extra)}` : "None", "");
     const jumps = route.steps.map(biggestJump);
     const worst = jumps.length > 1 && jumps[1] && (!jumps[0] || jumps[1].levels > jumps[0].levels) ? 1 : 0;
     const jumpCell = cellText(htmlEl("div", "bar-cell"), jumps[worst] ? fmtJump(jumps[worst]) : "None",
@@ -1479,14 +1478,23 @@ function renderStoneTable() {
 
   addRow(direct);
   acceptable.forEach(addRow);
-  // Each folded group has its own switch.
-  const foldGroup = (routes, flag, showText, hideText) => {
+  // Less ideal stepping-stones are folded into two groups, each with its own switch; the switch row
+  // stays above its rows when open, so it also labels why those rows are dimmed.
+  if (little.length || long.length) {
+    const tr = htmlEl("tr", "divider-row fold-head");
+    const td = htmlEl("td", "", "Less ideal stepping-stone jobs");
+    td.colSpan = 6;
+    tr.append(td);
+    tbody.append(tr);
+  }
+  const foldGroup = (routes, flag, text, tip) => {
     if (!routes.length) return;
-    const tr = htmlEl("tr", "divider-row");
+    const tr = htmlEl("tr", "divider-row fold-row");
     const td = htmlEl("td");
     td.colSpan = 6;
-    const toggle = htmlEl("button", "text-button inline", stoneView[flag] ? hideText : showText);
+    const toggle = htmlEl("button", "text-button inline", `${stoneView[flag] ? "▾" : "▸"} ${text}`);
     toggle.type = "button";
+    toggle.dataset.tip = tip;
     toggle.setAttribute("aria-expanded", String(stoneView[flag]));
     toggle.addEventListener("click", (event) => { event.stopPropagation(); stoneView[flag] = !stoneView[flag]; renderStoneChart(); });
     td.append(toggle);
@@ -1494,18 +1502,18 @@ function renderStoneTable() {
     tbody.append(tr);
     if (stoneView[flag]) routes.forEach(addRow);
   };
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  foldGroup(little, "showLittle", `▸ Show ${plural(little.length, "stepping-stone", "stepping-stones")} with a first step under 25%`, `▾ Hide ${plural(little.length, "stepping-stone", "stepping-stones")} with a first step under 25%`);
-  foldGroup(long, "showLong", `▸ Show ${plural(long.length, "long detour", "long detours")} (25–100% extra learning)`, `▾ Hide ${plural(long.length, "long detour", "long detours")} (25–100% extra learning)`);
+  const jobs = (n) => (n === 1 ? "1 job that" : `${n} jobs that`);
+  foldGroup(little, "showLittle", `${jobs(little.length)} ${little.length === 1 ? "helps" : "help"} little toward your goal`, "Under 25% of your learning happens there");
+  foldGroup(long, "showLong", `${jobs(long.length)} ${long.length === 1 ? "needs" : "need"} too much extra learning`, "25–100% more to learn just to get that job");
   table.append(thead, tbody);
   const scroller = htmlEl("div", "comparison-wrap");
   scroller.append(table);
   wrap.append(scroller);
 }
 
-// ---------- Steps: ① your situation → ② compare careers → ③ route & skills ----------
+// ---------- Steps: ① your situation → ② compare careers → ③ plan your move ----------
 // One page, three steps. The step and the user's choices live in the URL hash, so the back button,
-// refresh and shared links all work, e.g. #route?cur=41-2011.00&t=43-3031.00,13-2011.00&sel=43-3031.00&sal=33000&min=28000
+// refresh and shared links all work, e.g. #route?cur=15-1232.00&t=15-1211.00,15-1252.00&sel=15-1211.00&sal=62000&min=55000
 
 const STEPS = ["setup", "compare", "route"];
 let currentStep = "setup";
@@ -1551,20 +1559,24 @@ function readHash() {
 
 function renderStepper() {
   const subs = {
-    setup: state.current ? `${shortTitle(OCC.get(state.current).title)} · ${state.targets.length} career${state.targets.length === 1 ? "" : "s"} picked` : "Start here",
-    compare: state.targets.length ? `${state.targets.length} career${state.targets.length === 1 ? "" : "s"} side by side` : "Pick at least one career first",
-    route: state.selectedTarget && state.targets.length ? shortTitle(OCC.get(state.selectedTarget).title) : "Pick at least one career first",
+    setup: state.current ? OCC.get(state.current).title : "Start here",
+    compare: state.targets.length ? `Explore ${state.targets.length} career${state.targets.length === 1 ? "" : "s"} you're interested in` : "Pick at least one career first",
+    route: state.targets.length ? "Pick the goal career you're most interested in" : "Pick at least one career first",
   };
   document.querySelectorAll(".step-tab").forEach((tab) => {
     const step = tab.dataset.step;
     tab.disabled = !stepAvailable(step);
     tab.setAttribute("aria-current", step === currentStep ? "step" : "false");
+    // Steps before the current one show a check mark (visited), the rest their number.
+    const done = STEPS.indexOf(step) < STEPS.indexOf(currentStep);
+    tab.classList.toggle("done", done);
+    tab.querySelector(".step-num").textContent = done ? "✓" : String(STEPS.indexOf(step) + 1);
     tab.querySelector(".step-sub").textContent = subs[step];
   });
   const toRoute = $("#to-route");
   toRoute.disabled = !stepAvailable("route");
   toRoute.textContent = state.selectedTarget && state.targets.includes(state.selectedTarget)
-    ? `See route & skills for ${shortTitle(OCC.get(state.selectedTarget).title)} →` : "See route & skills →";
+    ? `Plan your move to ${shortTitle(OCC.get(state.selectedTarget).title)} →` : "Plan your move →";
   const next = $("#to-compare");
   next.disabled = !stepAvailable("compare");
   $("#to-compare-hint").textContent = !state.current ? "Choose your current occupation first."
@@ -1617,7 +1629,7 @@ function renderUnavailableAnalysis() {
 }
 
 function renderStartState() {
-  clearAnalysis("Start with your current occupation", "Nothing to compare yet", "Choose your current occupation above, or try the Cashier sample.");
+  clearAnalysis("Start with your current occupation", "Nothing to compare yet", "Choose your current occupation above, or try the sample.");
 }
 
 function renderNoTargetsAnalysis() {

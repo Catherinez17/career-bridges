@@ -6,7 +6,7 @@
   <meta name="description" content="Career Bridges compares direct and one-bridge career transition routes using O*NET skills and BLS employment projections.">
   <title>Career Bridges</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=38">
+  <link rel="stylesheet" href="styles.css?v=45">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to visualization</a>
@@ -26,11 +26,9 @@
   </header>
 
   <nav class="stepper" aria-label="Steps">
-    <button class="step-tab" type="button" data-step="setup"><span class="step-num">1</span><span class="step-text"><strong>Your situation</strong><span class="step-sub"></span></span></button>
-    <span class="step-line" aria-hidden="true"></span>
+    <button class="step-tab" type="button" data-step="setup"><span class="step-num">1</span><span class="step-text"><strong>Set your job and goals</strong><span class="step-sub"></span></span></button>
     <button class="step-tab" type="button" data-step="compare"><span class="step-num">2</span><span class="step-text"><strong>Compare careers</strong><span class="step-sub"></span></span></button>
-    <span class="step-line" aria-hidden="true"></span>
-    <button class="step-tab" type="button" data-step="route"><span class="step-num">3</span><span class="step-text"><strong>Route &amp; skills</strong><span class="step-sub"></span></span></button>
+    <button class="step-tab" type="button" data-step="route"><span class="step-num">3</span><span class="step-text"><strong>Plan your move</strong><span class="step-sub"></span></span></button>
   </nav>
 
   <main id="main">
@@ -38,8 +36,9 @@
     <section class="controls" aria-labelledby="controls-title">
       <div class="section-heading compact-heading">
         <div>
-          <p class="eyebrow">SET THE DECISION</p>
-          <h2 id="controls-title">Your situation</h2>
+          <p class="eyebrow">STEP 1</p>
+          <h2 id="controls-title">Your job and goal careers</h2>
+          <p class="intro-line">Pick your job and a few careers you're curious about. Next you'll compare them and see what you'd need to learn.</p>
         </div>
         <button id="reset-button" class="text-button" type="button">Reset choices</button>
       </div>
@@ -52,7 +51,7 @@
               <input id="current-search" type="search" autocomplete="off" placeholder="Search title or O*NET code" aria-controls="current-results" aria-expanded="false">
               <div id="current-results" class="search-results" role="listbox" aria-label="Current occupation search results" hidden></div>
             </div>
-            <button id="sample-button" class="sample-button" type="button">Try a sample: Cashier</button>
+            <button id="sample-button" class="sample-button" type="button">Try a sample: IT help desk</button>
           </div>
           <div class="salary-fields">
             <label class="field money-field">
@@ -114,25 +113,25 @@
     <section class="panel comparison-panel" aria-labelledby="comparison-title">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">COMPARE CAREERS</p>
+          <p class="eyebrow">STEP 2</p>
           <h2 id="comparison-title">Loading the comparison…</h2>
         </div>
       </div>
       <div id="comparison-table" class="comparison-wrap" aria-live="polite"></div>
       <div class="learn-block">
-        <h3>What would you have to learn? <span class="info" tabindex="0" role="note" aria-label="Columns are O*NET's six skill groups. Hover a cell to see which skills." data-tip="Columns: O*NET's six skill groups&#10;Hover a cell to see which skills">i</span></h3>
-        <p class="sens-explain">Number of skills to raise in each category; darker = more.</p>
+        <h3>Skills to raise for each goal career <span class="info" tabindex="0" role="note" aria-label="Columns are O*NET's six skill groups. Hover a cell to see which skills." data-tip="Columns: O*NET's six skill groups&#10;Hover a cell to see which skills">i</span></h3>
+        <p class="sens-explain">The skills you'd need to raise, by type; darker = more of them.</p>
         <div id="learn-chart" class="learn-chart"></div>
       </div>
       <div id="sensitivity-block" class="sensitivity-block" hidden>
-        <h3>Does the order depend on what you care about? <span class="info" tabindex="0" role="note" aria-label="No weights. Ranks are among your picks only. Hover a line for the values; click to highlight that career." data-tip="No weights: each measure ranked on its own&#10;Ranks are among your picks only&#10;Job openings include new jobs from growth">i</span></h3>
-        <p class="sens-explain">Each line is one career's rank among your picks on each measure (1 = best). Lines that cross: the order depends on what you care about.</p>
+        <h3>Rank the careers by what matters to you <span class="info" tabindex="0" role="note" aria-label="No weights. Ranks are among your picks only. Hover a line for the values; click to highlight that career." data-tip="No weights: each measure ranked on its own&#10;Ranks are among your picks only&#10;Job openings include new jobs from growth">i</span></h3>
+        <p class="sens-explain">Each line follows one career across three rankings (1 = best). Crossing lines: no career is best on everything.</p>
         <div id="sensitivity-chart" class="chart sensitivity-chart"></div>
         <p id="sensitivity-note" class="sens-explain"></p>
       </div>
     </section>
     <div class="step-next">
-      <button id="to-route" class="next-button" type="button">See route &amp; skills →</button>
+      <button id="to-route" class="next-button" type="button">Plan your move →</button>
     </div>
     </div>
 
@@ -140,15 +139,15 @@
     <button class="back-button" type="button" data-go="compare">← Back to the comparison</button>
     <div id="detail-grid" class="detail-grid" hidden>
       <div class="detail-frame-head">
-        <p class="eyebrow">SELECTED CAREER</p>
+        <p class="eyebrow">STEP 3</p>
         <h2 id="detail-title"></h2>
         <div id="career-tabs" class="career-tabs" role="group" aria-label="Switch career"></div>
       </div>
       <section class="panel route-panel" aria-labelledby="route-title">
         <div class="panel-heading">
           <div>
-            <p class="eyebrow">ROUTES</p>
-            <h2 id="route-title">How could you get there?</h2>
+            <h2 id="route-title">From your job to your goal career</h2>
+            <p class="intro-line panel-sub">Consider taking a stepping-stone job first, learning part of the skills there before moving on to your goal career.</p>
           </div>
         </div>
         <div id="stone-table" class="stone-table-wrap" hidden></div>
@@ -192,6 +191,6 @@
 
   <script src="tooltip.js?v=2"></script>
 
-  <script src="app.js?v=44"></script>
+  <script src="app.js?v=55"></script>
 </body>
 </html>
