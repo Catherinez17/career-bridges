@@ -17,13 +17,13 @@ These tools answer *which* occupations are similar, but leave three things to th
 - **Alabdulkareem et al. (2018)** cluster O*NET skills into social-cognitive and sensory-physical groups, tied to high- and low-wage occupations respectively, and argue that this is why moving from low- to high-wage work is hard [8]. Our finding 1 ("easy moves usually mean lower pay") is consistent with this.
 - **Gathmann & Schönberg (2010)** show with task data that workers tend to move to occupations with similar task requirements, and that task-specific human capital explains a large share of wage growth [9]. This is the economic reason a skill-distance view of career moves is meaningful.
 
-These studies work at the population level and output recommendations or statistics. Career Bridges uses the same kind of skill-distance reasoning, but for **one person's decision**: it shows the per-skill structure of a move, a route through a stepping-stone job, and how sensitive a ranking is to the person's own priorities.
+These studies work at the population level and output recommendations or statistics. Career Bridges uses the same kind of skill-distance reasoning, but for **one person's decision**: it shows the per-skill structure of a move, a route through a stepping-stone job, and which orderings of careers hold whatever the person's priorities are.
 
 ## 3. Visualization foundations
 
-- **Shneiderman (1996)**, the visual information-seeking mantra "overview first, zoom and filter, then details-on-demand" [10]. The page follows it: career table and rank-sensitivity chart (overview) → selected career (zoom) → routes and per-skill plot with level examples (details on demand).
+- **Shneiderman (1996)**, the visual information-seeking mantra "overview first, zoom and filter, then details-on-demand" [10]. The page follows it: career table, learning heatmap and rank-by-measure chart (overview) → selected career (zoom) → routes and per-skill plot with level examples (details on demand).
 - **Rao & Card (1994), the Table Lens**, which merges symbolic and graphical representations in one table [11]. Our career and stepping-stone tables draw each column as a small graphic with the value written underneath.
-- **Gratzl et al. (2013), LineUp**, which shows that a rank is only a summary of a multi-attribute relationship, and uses bars and slope graphs to compare alternative rankings [12]. Our rank-sensitivity chart applies the same idea to one weight: it shows how each career's rank changes as the user's priority moves from pay and demand to fewer new skills, instead of presenting one ranking as *the* answer.
+- **Gratzl et al. (2013), LineUp**, which shows that a rank is only a summary of a multi-attribute relationship, and uses bars and slope graphs to compare alternative rankings [12]. We take the point one step further: since any weighting of pay, growth and openings would be our own choice, the page shows no ranking at all. Instead it ranks the careers on each measure separately and joins each career's ranks with a line, as in LineUp's slope graphs; where lines cross, the order depends on the user's own priorities.
 
 ## References
 

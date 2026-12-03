@@ -6,29 +6,40 @@
   <meta name="description" content="Career Bridges compares direct and one-bridge career transition routes using O*NET skills and BLS employment projections.">
   <title>Career Bridges</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to visualization</a>
   <header class="masthead">
     <div>
-      <p class="eyebrow">INFORMATION VISUALIZATION · FINAL PROJECT PROTOTYPE</p>
       <h1>Career Bridges</h1>
-      <p class="dek">See where a career change is hard, skill by skill, and whether a stepping-stone job makes it more manageable. <a href="findings.html">What the model shows across all occupations →</a></p>
+      <p class="dek">Thinking about a career change? See which skills you'd need, and whether a job in between makes the move easier.</p>
     </div>
-    <div class="source-stamp" aria-label="Data versions">
-      <span>O*NET 31.0</span>
-      <span>BLS 2025–35</span>
-      <span>35 skills</span>
+    <div class="masthead-side">
+      <a class="findings-link" href="findings.html">Findings across all occupations →</a>
+      <div class="source-stamp" aria-label="Data versions">
+        <span>O*NET 31.0</span>
+        <span>BLS 2025–35</span>
+        <span>35 skills</span>
+      </div>
     </div>
   </header>
 
+  <nav class="stepper" aria-label="Steps">
+    <button class="step-tab" type="button" data-step="setup"><span class="step-num">1</span><span class="step-text"><strong>Your situation</strong><span class="step-sub"></span></span></button>
+    <span class="step-line" aria-hidden="true"></span>
+    <button class="step-tab" type="button" data-step="compare"><span class="step-num">2</span><span class="step-text"><strong>Compare careers</strong><span class="step-sub"></span></span></button>
+    <span class="step-line" aria-hidden="true"></span>
+    <button class="step-tab" type="button" data-step="route"><span class="step-num">3</span><span class="step-text"><strong>Route &amp; skills</strong><span class="step-sub"></span></span></button>
+  </nav>
+
   <main id="main">
+    <div class="step" data-step="setup">
     <section class="controls" aria-labelledby="controls-title">
       <div class="section-heading compact-heading">
         <div>
           <p class="eyebrow">SET THE DECISION</p>
-          <h2 id="controls-title">Tell us what you do now, which careers interest you, and the lowest pay you could accept.</h2>
+          <h2 id="controls-title">Your situation</h2>
         </div>
         <button id="reset-button" class="text-button" type="button">Reset choices</button>
       </div>
@@ -68,8 +79,11 @@
           </div>
           <div class="suggestions-block">
             <div class="field-label-row">
-              <span>Suggested from your current skills</span>
-              <span class="field-note">Select any that interest you</span>
+              <span>Suggestions</span>
+              <span class="suggest-modes" role="group" aria-label="Suggest careers">
+                <button class="suggest-mode" type="button" data-mode="near" aria-pressed="true">Near your job</button>
+                <button class="suggest-mode" type="button" data-mode="picks" aria-pressed="false">Like your picks</button>
+              </span>
             </div>
             <div id="suggested-targets" class="suggested-targets"></div>
           </div>
@@ -77,96 +91,107 @@
       </div>
 
       <details id="explore-details" class="explore-details" hidden>
-        <summary><span>Not seeing what you want? <strong>Browse careers similar to yours</strong></span> <span id="explore-count" class="field-note"></span></summary>
+        <summary><span>Not seeing what you want? <strong>Browse similar careers</strong></span> <span id="explore-count" class="field-note"></span></summary>
         <div class="explore-body">
+          <p id="explore-starts" class="explore-trail explore-starts"></p>
           <p id="explore-trail" class="explore-trail"></p>
-          <p class="explore-hint">Grouped by field; within a field, most similar first (O*NET's related occupations). Click a career to read what it is, add it to the comparison, or keep exploring from it.</p>
           <div id="explore-groups" class="explore-groups"></div>
         </div>
       </details>
 
-      <p class="scope-note">Skill change, entry education, related experience, and on-the-job training appear in the views below instead of being set as limits. Location, licensing, field of study, benefits, schedule, remote work, interests, and individual experience are not yet modeled.</p>
       <p id="control-message" class="validation-message" role="alert" hidden></p>
     </section>
 
-    <aside id="occupation-profile" class="occupation-profile result-profile" aria-live="polite" hidden></aside>
+    <div class="step-next">
+      <p id="to-compare-hint" class="field-note"></p>
+      <button id="to-compare" class="next-button" type="button">Compare these careers →</button>
+    </div>
+    </div>
+
+    <div class="step" data-step="compare" hidden>
+    <button class="back-button" type="button" data-go="setup">← Change your job or careers</button>
 
     <section class="panel comparison-panel" aria-labelledby="comparison-title">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">① COMPARE CAREERS</p>
+          <p class="eyebrow">COMPARE CAREERS</p>
           <h2 id="comparison-title">Loading the comparison…</h2>
         </div>
       </div>
       <div id="comparison-table" class="comparison-wrap" aria-live="polite"></div>
       <div class="learn-block">
-        <h3>What would you have to learn?</h3>
-        <p class="sens-explain">Same careers, same order. Each number is how many skills in that O*NET category must rise by at least one level; darker means more. Hover a cell to see the skills. The last column is the largest single increase, the move's bottleneck.</p>
+        <h3>What would you have to learn? <span class="info" tabindex="0" role="note" aria-label="Columns are O*NET's six skill groups. Hover a cell to see which skills." data-tip="Columns: O*NET's six skill groups&#10;Hover a cell to see which skills">i</span></h3>
+        <p class="sens-explain">Number of skills to raise in each category; darker = more.</p>
         <div id="learn-chart" class="learn-chart"></div>
       </div>
       <div id="sensitivity-block" class="sensitivity-block" hidden>
-        <h3>Does the order depend on what you care about?</h3>
-        <p class="sens-explain">Each line is one career's rank. On the left, careers are ranked only by pay (45%), job growth (30%) and job openings (25%), each scaled across the careers you picked. On the right, only by fewest new skills. In between, a mix of the two. Lines that cross mean your priority changes the answer. Click a line to select that career.</p>
+        <h3>Does the order depend on what you care about? <span class="info" tabindex="0" role="note" aria-label="No weights. Ranks are among your picks only. Hover a line for the values; click to highlight that career." data-tip="No weights: each measure ranked on its own&#10;Ranks are among your picks only&#10;Job openings include new jobs from growth">i</span></h3>
+        <p class="sens-explain">Each line is one career's rank among your picks on each measure (1 = best). Lines that cross: the order depends on what you care about.</p>
         <div id="sensitivity-chart" class="chart sensitivity-chart"></div>
         <p id="sensitivity-note" class="sens-explain"></p>
       </div>
     </section>
+    <div class="step-next">
+      <button id="to-route" class="next-button" type="button">See route &amp; skills →</button>
+    </div>
+    </div>
 
+    <div class="step" data-step="route" hidden>
+    <button class="back-button" type="button" data-go="compare">← Back to the comparison</button>
     <div id="detail-grid" class="detail-grid" hidden>
       <div class="detail-frame-head">
         <p class="eyebrow">SELECTED CAREER</p>
         <h2 id="detail-title"></h2>
-        <p class="field-note">Click another row in the table above to switch.</p>
+        <div id="career-tabs" class="career-tabs" role="group" aria-label="Switch career"></div>
       </div>
       <section class="panel route-panel" aria-labelledby="route-title">
         <div class="panel-heading">
           <div>
-            <p class="eyebrow">② ROUTES</p>
+            <p class="eyebrow">ROUTES</p>
             <h2 id="route-title">How could you get there?</h2>
           </div>
         </div>
-        <p id="route-summary" class="route-summary"></p>
-        <div id="stone-chart" class="chart stone-chart" aria-live="polite"></div>
-        <p id="route-note" class="route-note route-foot"></p>
         <div id="stone-table" class="stone-table-wrap" hidden></div>
       </section>
 
       <section class="panel ladder-panel" aria-labelledby="ladder-title">
         <div class="panel-heading">
           <div>
-            <p class="eyebrow">③ SKILLS</p>
+            <p class="eyebrow">SKILLS</p>
             <h2 id="ladder-title">Which skills would you need to raise?</h2>
           </div>
         </div>
+        <div id="skill-explain" class="skill-explain" aria-live="polite" hidden></div>
         <div id="skill-ladder" class="chart" aria-live="polite"></div>
         <div class="ladder-foot">
           <button id="ladder-toggle" class="text-button" type="button" hidden></button>
           <p id="ladder-detail" class="ladder-detail"></p>
-          <div id="skill-explain" class="skill-explain" aria-live="polite" hidden></div>
           <p id="ladder-dagger" class="ladder-dagger" hidden>† O*NET flags this estimate as low precision, so read it with caution.</p>
         </div>
       </section>
     </div>
 
-    <section class="method-note" aria-labelledby="method-title">
-      <div>
-        <p class="eyebrow">READING THE MODEL</p>
-        <h2 id="method-title">A route is transparent by construction.</h2>
-      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <details class="method-note">
+      <summary>How the model works</summary>
       <p>For each skill, the directed gap is <code>max(0, next − current)</code> on the normalized O*NET level scale. A skill counts as one to raise when its required level rises by at least one level on O*NET's 0–7 scale. A stepping-stone (bridge) job is proposed only when O*NET lists it as related to both your current job and the target, and adds no more than 25% extra learning compared with going directly. Big steps are shown and described, not hidden: the route view says how much of the needed learning happens before and after the stepping-stone job. The number of skills to learn never changes with the route; a stepping-stone can only spread the learning out (and usually adds some). The only limit you set is your salary floor, and it marks routes instead of removing them. Entry education, related experience, and on-the-job training are the typical BLS path, not requirements, and they do not capture field of study or licensing.</p>
+      <p>Not modeled: location, licensing, field of study, benefits, schedule, remote work, interests and individual experience. Entry education, experience and training are shown in the views, not used as limits.</p>
       <div class="download-links">
         <a href="findings.html"><strong>Findings across all 827,190 career moves →</strong></a>
         <a href="../data/processed/occupation_market_data.csv" download>Occupation and market data (CSV)</a>
         <a href="../data/processed/skills_long_full.csv" download>Skill data (CSV)</a>
         <a href="../notebooks/03_skill_profiles.ipynb" download>Skill-quality notebook</a>
       </div>
-    </section>
-  </main>
-
-  <footer>
-    <p>This prototype includes information from the <a href="https://www.onetcenter.org/database.html">O*NET 31.0 Database</a> by USDOL/ETA, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and 2025–35 projections from the <a href="https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm">U.S. Bureau of Labor Statistics</a>. O*NET® is a trademark of USDOL/ETA. Crosswalks, missing-data treatment, and directed-gap calculations are project modifications and are not endorsed by USDOL/ETA or BLS.</p>
+    </details>
+    <p class="credit">Data: <a href="https://www.onetcenter.org/database.html">O*NET 31.0</a> (USDOL/ETA, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; O*NET® is a trademark of USDOL/ETA) and <a href="https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm">BLS</a> 2025–35 projections, modified by this project and not endorsed by USDOL/ETA or BLS.</p>
   </footer>
 
-  <script src="app.js?v=21"></script>
+  <script src="tooltip.js?v=2"></script>
+
+  <script src="app.js?v=44"></script>
 </body>
 </html>

@@ -15,7 +15,6 @@ function el(name, attrs = {}, text = null) {
 function chart(container, label, height, minWidth = 420) {
   const width = Math.max(minWidth, container.clientWidth || 600);
   const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label });
-  svg.append(el("title", {}, label));
   container.innerHTML = "";
   container.append(svg);
   return { svg, width, height };
@@ -64,7 +63,7 @@ function payChart(d) {
     const bw = band * 0.7;
     const v = r.median_pay_change;
     svg.append(el("rect", { x, y: Math.min(y(0), y(v)), width: bw, height: Math.abs(y(v) - y(0)), fill: v < 0 ? ORANGE : BLUE }, null));
-    svg.lastChild.append(el("title", {}, `${r.skills_to_raise} skills to raise: median pay change ${fmtPct(v)} (${r.pairs.toLocaleString()} moves)`));
+    svg.lastChild.setAttribute("data-tip", `${r.skills_to_raise} skills to raise: median pay change ${fmtPct(v)} (${r.pairs.toLocaleString()} moves)`);
     svg.append(el("text", { x: x + bw / 2, y: m.top + h + 16, "text-anchor": "middle", class: "tick-label" }, String(r.skills_to_raise)));
   });
   svg.append(el("text", { x: m.left + w / 2, y: height - 6, "text-anchor": "middle", class: "axis-label" }, "Skills to raise in a direct move →"));
@@ -87,7 +86,7 @@ function skillsChart(d) {
     const y = m.top + i * rowH;
     svg.append(el("text", { x: m.left - 10, y: y + 15, "text-anchor": "end", class: "bar-label" }, r.skill));
     svg.append(el("rect", { x: m.left, y: y + 5, width: x(r.share_of_moves_needing_it) - m.left, height: 13, fill: BLUE }));
-    svg.lastChild.append(el("title", {}, `${r.skill}: needed in ${r.share_of_moves_needing_it}% of moves; largest jump in ${r.share_of_moves_where_it_is_the_largest_jump}%`));
+    svg.lastChild.setAttribute("data-tip", `${r.skill}: needed in ${r.share_of_moves_needing_it}% of moves; largest jump in ${r.share_of_moves_where_it_is_the_largest_jump}%`);
     svg.append(el("text", { x: x(r.share_of_moves_needing_it) + 6, y: y + 15, class: "bar-value" }, `${r.share_of_moves_needing_it}%`));
   });
   const biggest = [...d.bottleneck_skills].sort((a, b) => b.share_of_moves_where_it_is_the_largest_jump - a.share_of_moves_where_it_is_the_largest_jump).slice(0, 3);
@@ -117,7 +116,7 @@ function heatChart(d) {
   g.mean_skills_to_raise.forEach((row, i) => row.forEach((v, j) => {
     if (v === null) return;
     const rect = el("rect", { x: m.left + j * cell, y: m.top + i * cell, width: cell - 1, height: cell - 1, fill: shade(v) });
-    rect.append(el("title", {}, `${g.groups[i].name} → ${g.groups[j].name}: ${v} skills to raise on average`));
+    rect.setAttribute("data-tip", `${g.groups[i].name} → ${g.groups[j].name}: ${v} skills to raise on average`);
     svg.append(rect);
   }));
   svg.append(el("text", { x: 4, y: m.top - 8, class: "tick-label" }, "From ↓   To →"));
