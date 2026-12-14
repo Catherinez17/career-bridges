@@ -18,7 +18,7 @@ const DEFAULTS = {
 const SAMPLE = {
   current: "15-1232.00",
   targets: ["15-1211.00", "15-1252.00", "11-3021.00", "15-1299.09", "15-1212.00"],
-  selectedTarget: "15-1211.00",
+  selectedTarget: null,  // picked by the user in Step 2
   selectedRoute: null,
   profileOccupation: "15-1232.00",
 };
@@ -184,7 +184,6 @@ function searchResult(occupation, mode) {
       return;
     } else {
       state.targets.push(occupation.onet_soc);
-      state.selectedTarget = occupation.onet_soc;
       state.selectedRoute = null;
     }
     $("#target-search").value = "";
@@ -212,7 +211,7 @@ function hideSearchResults(mode) {
 
 function removeTarget(id) {
   state.targets = state.targets.filter((targetId) => targetId !== id);
-  if (!state.targets.includes(state.selectedTarget)) state.selectedTarget = state.targets[0] || null;
+  if (!state.targets.includes(state.selectedTarget)) state.selectedTarget = null;
   state.selectedRoute = null;
 }
 
@@ -239,7 +238,7 @@ function renderTargetOptions() {
 
 function normalizeTargetsAfterCurrentChange() {
   state.targets = state.targets.filter((id) => id !== state.current && OCC.get(id)?.route_calculation_available);
-  if (!state.targets.includes(state.selectedTarget)) state.selectedTarget = state.targets[0] || null;
+  if (!state.targets.includes(state.selectedTarget)) state.selectedTarget = null;
 }
 
 // Suggestions follow where the user is: before any career is picked, careers close to the current job;
@@ -313,7 +312,6 @@ function renderSuggestions() {
       }
       setMessage();
       state.targets.push(id);
-      state.selectedTarget = id;
       state.selectedRoute = null;
       renderAll();
     });
@@ -493,6 +491,49 @@ function selectTarget(id) {
   renderExplorer();
   renderStepper();
   writeHash();
+  renderFindingsHooks();
+}
+
+// Step 0 (the big picture) follows the user's job: once a job is picked, its field is selected in
+// the four views, and Step 1 shows one line on how many ways out that job has, with a link to Step 0.
+// The findings data is loaded by findings.js; this reads the same file for the per-job numbers.
+let FINDINGS = null;
+let findingsLoading = false;
+let findingsField = null;
+function renderFindingsHooks() {
+  const hook = $("#findings-hook");
+  if (!hook) return;
+  const field = state.current ? state.current.slice(0, 2) : null;
+  if (field !== findingsField && typeof window.findingsSetJobField === "function") {
+    findingsField = field;
+    window.findingsSetJobField(field);
+  }
+  if (!state.current) { hook.hidden = true; return; }
+  if (!FINDINGS) {
+    if (!findingsLoading) {
+      findingsLoading = true;
+      fetch("findings_dashboard.json?v=7").then((r) => (r.ok ? r.json() : null)).then((d) => {
+        if (!d) return;
+        const med = (key) => { const v = d.options.map((o) => o[key]).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+        FINDINGS = { byCode: new Map(d.options.map((o) => [o.code, o])), groups: new Map(d.groups.map((g) => [g.code, g.name])), reach: med("reach"), worth: med("worth") };
+        renderFindingsHooks();
+        renderStepper();
+      }).catch(() => {});
+    }
+    return;
+  }
+  const mine = FINDINGS.byCode.get(state.current);
+  hook.hidden = !mine;
+  if (!mine) return;
+  hook.replaceChildren();
+  const p = htmlEl("span");
+  p.append("Your job can reach ", htmlEl("strong", "", mine.reach.toLocaleString("en-US")), " others by raising 3 or fewer skills; ",
+    htmlEl("strong", "", mine.worth.toLocaleString("en-US")), " of them are growing and pay at least as much. ",
+    htmlEl("span", "findings-hook-typical", `A typical job: ${FINDINGS.reach} and ${FINDINGS.worth}.`));
+  const a = htmlEl("button", "text-button inline findings-hook-link", `How does ${FINDINGS.groups.get(field) || "your field"} compare? See Step 0 →`);
+  a.type = "button";
+  a.addEventListener("click", () => goStep("overview"));
+  hook.append(p, " ", a);
 }
 
 // Best stepping-stone among the acceptable ones (bridges are already sorted: salary floor, then smaller
@@ -717,11 +758,10 @@ function renderComparison() {
     nameButton.setAttribute("aria-pressed", row.id === state.selectedTarget ? "true" : "false");
     nameButton.append(htmlEl("span", "career-name", row.occ.title));
     nameButton.addEventListener("click", (event) => { event.stopPropagation(); selectTarget(row.id); });
-    // Moving on to the details is always an explicit choice, never a side effect of selecting.
-    const details = htmlEl("button", "see-route", "Plan this move →");
-    details.type = "button";
-    details.addEventListener("click", (event) => { event.stopPropagation(); openRoute(row.id); });
-    nameCell.append(nameButton, details);
+    // Selecting only highlights; moving on to the details is the explicit button under the step
+    // ("Plan your move to … →"). Double-clicking a row is a shortcut to it.
+    tr.addEventListener("dblclick", () => openRoute(row.id));
+    nameCell.append(nameButton);
 
     const skills = row.direct.skillsNeeded;
     const openings = row.occ.annual_openings_2025_35_thousands;
@@ -744,64 +784,109 @@ function renderComparison() {
   renderSensitivity();
 }
 
-// ---------- What would you have to learn? One row per career (same order as the table above),
-// one column per O*NET skill category; each cell counts the skills in that category that must rise 1+ level.
+// ---------- How big is each skill gap? A heatmap of the gaps themselves. One row per skill that any
+// picked career needs raised by 1+ level, sorted by its largest gap; one column per career (same order as
+// the table above, including careers with nothing to learn). Cell colour = the gap (target level − your
+// level, O*NET 0–7) in five sequential light-to-dark blue classes, and the exact value is printed in the cell.
+// Rises under one level are not counted and stay blank.
+// Five classes, light → dark (ColorBrewer Blues). Each class carries the text colour that passes WCAG AA
+// on it (ink on the three light classes, white on the two dark ones; every pair ≥ 4.5:1).
+const HEAT_BINS = [
+  { min: 1, label: "1–1.5", fill: "#deebf7", text: "on-light" },
+  { min: 1.5, label: "1.5–2", fill: "#9ecae1", text: "on-light" },
+  { min: 2, label: "2–2.5", fill: "#6baed6", text: "on-light" },
+  { min: 2.5, label: "2.5–3", fill: "#2171b5", text: "on-dark" },
+  { min: 3, label: "3+", fill: "#08306b", text: "on-dark" },
+];
+const heatBin = (gap) => [...HEAT_BINS].reverse().find((b) => gap >= b.min - 1e-9) || HEAT_BINS[0];
 
 function renderLearnChart(rows) {
   const container = $("#learn-chart");
   container.innerHTML = "";
-  const table = htmlEl("table", "learn-grid");
-  table.append(htmlEl("caption", "visually-hidden", "Skills to raise by O*NET category, per career"));
+  const lvl = (id, skill) => OCC.get(id).skills[skill] * 7;
+  const bySkill = new Map();
+  rows.forEach((row) => {
+    neededSkills(row.direct).forEach((d) => {
+      if (!bySkill.has(d.skill_id)) bySkill.set(d.skill_id, { id: d.skill_id, name: d.skill_name, gaps: new Map() });
+      bySkill.get(d.skill_id).gaps.set(row.id, d.value * 7);
+    });
+  });
+  const skills = [...bySkill.values()];
+  skills.forEach((s) => { s.max = Math.max(...s.gaps.values()); s.count = s.gaps.size; });
+  skills.sort((a, b) => b.max - a.max || b.count - a.count || a.name.localeCompare(b.name));
+  if (!skills.length) {
+    emptyState(container, "Nothing new to learn", "Your current job already uses every skill these careers need at the required level.");
+    return;
+  }
+  const table = htmlEl("table", "heat-grid");
+  table.append(htmlEl("caption", "visually-hidden", "Levels to raise per skill (rows) for each career (columns); darker = bigger gap"));
   const thead = document.createElement("thead");
   const head = document.createElement("tr");
-  head.append(htmlEl("th", "learn-career", ""));
-  SKILL_KINDS.forEach((kind) => {
-    const th = htmlEl("th", "learn-kind", kind.plain);
-    th.dataset.tip = `O*NET group: ${kind.name}`;
+  head.append(htmlEl("th", "heat-skill-head", "Skill · biggest gap first"));
+  rows.forEach((row) => {
+    const th = htmlEl("th", `heat-career ${row.id === state.selectedTarget ? "selected" : ""}`);
     th.scope = "col";
+    const button = htmlEl("button", "heat-career-button");
+    button.type = "button";
+    button.setAttribute("aria-pressed", row.id === state.selectedTarget ? "true" : "false");
+    button.append(htmlEl("span", "heat-career-name", shortTitle(row.occ.title)));
+    const n = row.direct.skillsNeeded;
+    button.append(htmlEl("span", "heat-career-sub", n ? `${n} skill${n === 1 ? "" : "s"} to raise` : "✓ nothing to raise"));
+    button.dataset.tip = row.occ.title;
+    button.addEventListener("click", () => selectTarget(row.id));
+    th.append(button);
     head.append(th);
   });
-  head.append(htmlEl("th", "learn-jump", "Biggest jump"));
   thead.append(head);
   const tbody = document.createElement("tbody");
-  rows.forEach((row) => {
-    const tr = htmlEl("tr", row.id === state.selectedTarget ? "selected" : "");
-    tr.addEventListener("click", () => selectTarget(row.id));
-    const name = htmlEl("th", "learn-career", row.occ.title);
+  skills.forEach((s) => {
+    const tr = document.createElement("tr");
+    const name = htmlEl("th", "heat-skill", s.name);
     name.scope = "row";
     tr.append(name);
-    const counts = SKILL_KINDS.map(() => []);
-    neededSkills(row.direct).forEach((d) => { const k = skillKind(d.skill_id); if (k >= 0) counts[k].push(d); });
-    if (!row.direct.skillsNeeded) {
-      const td = htmlEl("td", "learn-cell learn-none", "Nothing new to learn: your job already uses these skills at this level");
-      td.colSpan = SKILL_KINDS.length;
-      tr.append(td);
-    } else counts.forEach((gaps, k) => {
-      const n = gaps.length;
-      const td = htmlEl("td", `learn-cell level-${Math.min(n, 4)} ${n ? "" : "learn-empty"}`, gaps.map((d) => d.skill_name).join(", "));
-      td.dataset.label = `${SKILL_KINDS[k].plain} · ${n}`;
-      // Tooltip: each skill's O*NET level (0–7) in your job → in this career, and the rise.
-      const lvl = (id, skill) => (OCC.get(id).skills[skill] * 7).toFixed(1);
-      if (n) td.dataset.tip = [`${SKILL_KINDS[k].plain} · level now → needed`, ...gaps.map((d) => `${d.skill_name}\t${lvl(state.current, d.skill_id)} → ${lvl(row.id, d.skill_id)} (+${(d.value * 7).toFixed(1)})`)].join("\n");
+    rows.forEach((row) => {
+      const td = htmlEl("td", `heat-cell ${row.id === state.selectedTarget ? "selected" : ""}`);
+      const gap = s.gaps.get(row.id);
+      const now = lvl(state.current, s.id);
+      const need = lvl(row.id, s.id);
+      if (gap !== undefined) {
+        const bin = heatBin(gap);
+        td.style.background = bin.fill;
+        td.classList.add(bin.text);
+        td.textContent = `+${gap.toFixed(1)}`;
+      }
+      const diff = need - now;
+      td.dataset.tip = `${s.name} · ${row.occ.title}\nYour job\t${now.toFixed(1)}\nThis career\t${need.toFixed(1)}\n${diff > 0.05 ? `To raise\t+${diff.toFixed(1)} levels${gap === undefined ? " (under one level, not counted)" : ""}` : "Your job already uses this skill at this level"}`;
+      td.setAttribute("aria-label", gap === undefined ? `${row.occ.title}: no rise of a full level` : `${row.occ.title}: raise by ${gap.toFixed(1)} levels`);
+      td.addEventListener("click", () => selectTarget(row.id));
       tr.append(td);
     });
-    const jump = row.direct.skillsNeeded ? biggestJump(row.direct.steps[0]) : null;
-    const jumpTd = htmlEl("td", "learn-jump", jump ? `${jump.name} +${jump.levels.toFixed(1)}` : "—");
-    jumpTd.dataset.label = "Biggest jump";
-    tr.append(jumpTd);
     tbody.append(tr);
   });
   table.append(thead, tbody);
   container.append(table);
+  // Legend: the colour ramp with its level values.
+  const legend = htmlEl("div", "heat-legend");
+  legend.append(htmlEl("span", "heat-legend-label", "Levels to raise (O*NET 0–7)"));
+  HEAT_BINS.forEach((bin) => {
+    const sw = htmlEl("span", `heat-swatch ${bin.text}`, `+${bin.label}`);
+    sw.style.background = bin.fill;
+    legend.append(sw);
+  });
+  legend.append(htmlEl("span", "heat-legend-note", `Blank = no rise of a full level. All ${skills.length} skills any of these careers needs raised are shown.`));
+  container.append(legend);
 }
 
 // ---------- Does the order depend on what you care about? No weights: each career's rank among the
 // picks on each measure separately, one line per career. Crossing lines = the order depends on priorities.
+// To keep five crossing lines readable, only the selected career is drawn strongly (amber, with its rank and
+// value at every column); the others are thin grey context lines named at both ends. Hover any line to bring
+// it forward.
 const RANK_MEASURES = [
-  { label: "Fewer new skills", value: (id) => allRoutes(id)[0].skillsNeeded, lowFirst: true, fmt: (v) => fmtSkillCount(v) },
-  { label: "Pay", value: (id) => OCC.get(id).median_annual_wage_2025, fmt: (v) => fmtMoney(v) },
+  { label: "Fewer new skills", value: (id) => allRoutes(id)[0].skillsNeeded, lowFirst: true, fmt: (v) => fmtSkillCount(v), short: (v) => `${v} skill${v === 1 ? "" : "s"}` },
+  { label: "Higher pay", value: (id) => OCC.get(id).median_annual_wage_2025, fmt: (v) => fmtMoney(v), short: (v) => fmtMoney(v) },
   // BLS openings = new jobs from growth + replacements, so growth is already inside this measure.
-  { label: "Job openings", value: (id) => OCC.get(id).annual_openings_2025_35_thousands, fmt: (v) => `${Math.round(v * 1000).toLocaleString("en-US")} / year` },
+  { label: "More job openings", value: (id) => OCC.get(id).annual_openings_2025_35_thousands, fmt: (v) => `${Math.round(v * 1000).toLocaleString("en-US")} / year`, short: (v) => `${Math.round(v * 1000).toLocaleString("en-US")}/yr` },
 ];
 
 function rankableTargets() {
@@ -820,52 +905,57 @@ function renderSensitivity() {
   block.hidden = ids.length < 2;
   if (block.hidden) { container.innerHTML = ""; return; }
   const ranks = RANK_MEASURES.map((m) => measureRanks(m, ids));
-  const rowGap = 36;
-  const top = 34;
-  const height = top + (ids.length - 1) * rowGap + 18;
+  const rowGap = 46;
+  const top = 50;
+  const height = top + (ids.length - 1) * rowGap + 40;
   const { svg, width } = createChartSvg(container, "Rank of each career on each measure, one line per career", height, 300);
-  // Narrow screens: no room for names beside the chart, so nodes carry a letter (A, B, …), ranks are
-  // labeled on the left, and a key under the chart names each letter.
   const narrow = width < 640;
   const letter = (id) => String.fromCharCode(65 + ids.indexOf(id));
-  const left = narrow ? 40 : Math.min(330, width * 0.25);
-  const right = narrow ? 40 : Math.min(330, width * 0.25);
+  const left = narrow ? 44 : Math.min(340, width * 0.25);
+  const right = narrow ? 44 : Math.min(340, width * 0.25);
   const x = (i) => linear(i, 0, RANK_MEASURES.length - 1, left, width - right);
   const y = (rank) => top + (rank - 1) * rowGap;
+  // Rank guides: #1 at the top (best) to #n at the bottom, labelled once between the first two columns.
   for (let rank = 1; rank <= ids.length; rank += 1) {
     svg.append(svgEl("line", { x1: x(0), x2: x(RANK_MEASURES.length - 1), y1: y(rank), y2: y(rank), class: "grid-line" }));
   }
-  if (narrow) {
-    for (let rank = 1; rank <= ids.length; rank += 1) svg.append(svgEl("text", { x: 4, y: y(rank) + 4, class: "bump-ranklabel" }, `#${rank}`));
-  }
   RANK_MEASURES.forEach((m, i) => {
-    svg.append(svgEl("line", { x1: x(i), x2: x(i), y1: top - 8, y2: y(ids.length) + 8, class: "bump-axis" }));
-    const anchor = narrow && i === 0 ? "start" : narrow && i === RANK_MEASURES.length - 1 ? "end" : "middle";
-    const hx = narrow && i === 0 ? x(i) - 12 : narrow && i === RANK_MEASURES.length - 1 ? x(i) + 12 : x(i);
-    svg.append(svgEl("text", { x: hx, y: 14, "text-anchor": anchor, class: "bump-head" }, m.label));
+    svg.append(svgEl("line", { x1: x(i), x2: x(i), y1: top - 12, y2: y(ids.length) + 12, class: "bump-axis" }));
+    svg.append(svgEl("text", { x: x(i), y: 16, "text-anchor": "middle", class: "bump-head" }, m.label));
+    svg.append(svgEl("text", { x: x(i), y: 31, "text-anchor": "middle", class: "bump-sub" }, "#1 = best"));
   });
-  const maxChars = Math.max(12, Math.floor((left - 24) / 6));
+  const maxChars = Math.max(12, Math.floor((left - 40) / 6.6));
   const fit = (text) => (text.length > maxChars ? `${text.slice(0, maxChars - 1)}…` : text);
   const last = RANK_MEASURES.length - 1;
-  // Unselected lines first so the selected career is drawn on top.
+  // Context lines first, the selected career last so it is drawn on top.
   [...ids].sort((a, b) => (a === state.selectedTarget) - (b === state.selectedTarget)).forEach((id) => {
     const selected = id === state.selectedTarget;
     const points = RANK_MEASURES.map((_, i) => `${x(i)},${y(ranks[i].get(id))}`).join(" ");
     const g = svgEl("g", { class: `bump-line ${selected ? "selected" : ""}`, tabindex: 0, role: "button" });
     g.append(svgEl("polyline", { points, fill: "none", class: "bump-hit" }));
     g.append(svgEl("polyline", { points, fill: "none", class: "bump-path" }));
-    RANK_MEASURES.forEach((_, i) => {
+    RANK_MEASURES.forEach((m, i) => {
       const r = ranks[i].get(id);
-      g.append(svgEl("circle", { cx: x(i), cy: y(r), r: 9, class: "bump-node" }));
-      g.append(svgEl("text", { x: x(i), y: y(r) + 3.5, "text-anchor": "middle", class: "bump-rank" }, narrow ? letter(id) : String(r)));
+      g.append(svgEl("circle", { cx: x(i), cy: y(r), r: selected ? 12 : 5, class: "bump-node" }));
+      if (selected) {
+        g.append(svgEl("text", { x: x(i), y: y(r) + 4, "text-anchor": "middle", class: "bump-rank" }, `#${r}`));
+        g.append(svgEl("text", { x: x(i), y: y(r) + 27, "text-anchor": "middle", class: "bump-value" }, m.short(m.value(id))));
+      } else if (narrow) {
+        g.append(svgEl("text", { x: x(i), y: y(r) - 8, "text-anchor": "middle", class: "bump-letter" }, letter(id)));
+      }
     });
     if (!narrow) {
-      const name = fit(shortTitle(OCC.get(id).title));
-      g.append(svgEl("text", { x: x(0) - 16, y: y(ranks[0].get(id)) + 4, "text-anchor": "end", class: "bump-label" }, name));
-      g.append(svgEl("text", { x: x(last) + 16, y: y(ranks[last].get(id)) + 4, class: "bump-label" }, name));
+      const name = `${selected ? "▸ " : ""}${fit(shortTitle(OCC.get(id).title))}`;
+      [[x(0) - 26, y(ranks[0].get(id)), "end"], [x(last) + 26, y(ranks[last].get(id)), "start"]].forEach(([lx, ly, anchor]) => {
+        if (selected) {
+          const w = name.length * 7.2 + 14;
+          g.append(svgEl("rect", { x: anchor === "end" ? lx - w + 6 : lx - 8, y: ly - 12, width: w, height: 24, class: "bump-label-bg" }));
+        }
+        g.append(svgEl("text", { x: lx, y: ly + 4, "text-anchor": anchor, class: "bump-label" }, name));
+      });
     }
     const growth = OCC.get(id).employment_change_percent_2025_35;
-    g.setAttribute("data-tip", [OCC.get(id).title, ...RANK_MEASURES.map((m, i) => `${m.label}\t#${ranks[i].get(id)} · ${m.fmt(m.value(id))}`), ...(isNumber(growth) ? [`Job growth\t${fmtBlsPercent(growth)} by 2035`] : []), ...(OCC.get(id).typical_education ? [`Education\t${OCC.get(id).typical_education}`] : [])].join("\n"));
+    g.setAttribute("data-tip", [OCC.get(id).title, ...RANK_MEASURES.map((m, i) => `${m.label}\t#${ranks[i].get(id)} · ${m.fmt(m.value(id))}`), ...(isNumber(growth) ? [`Job growth\t${fmtBlsPercent(growth)} by 2035`] : [])].join("\n"));
     g.addEventListener("click", () => selectTarget(id));
     g.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectTarget(id); } });
     svg.append(g);
@@ -1242,7 +1332,6 @@ function toggleTarget(id) {
     return;
   } else {
     state.targets.push(id);
-    state.selectedTarget = id;
     state.selectedRoute = null;
   }
   renderAll();
@@ -1436,8 +1525,8 @@ function renderStoneTable() {
   const head = document.createElement("tr");
   head.append(
     stoneHeader(null, "Route", ""),
-    stoneHeader("even", "How the learning splits", "○ you  ◆ stepping-stone  ● target", "How the learning splits\nLine length = learning needed\nPast the dashed tick = more than going straight there\nSort: most even split first"),
-    stoneHeader("extra", "Extra learning", "skills only the stepping-stone needs", "Extra learning\nWhat the stepping-stone needs but the target doesn't\nShare of going straight there · over 25% = long detour"),
+    stoneHeader("even", "How the learning splits", "○ you  ◆ stepping-stone  ● target · indicative", "How the learning splits (indicative)\nShare of the summed skill-level gap (O*NET 0–7)\nAssumes each level of each skill counts the same\nA rough guide, not hours or effort\nLine length = learning needed\nPast the dashed tick = more than going straight there"),
+    stoneHeader("extra", "Extra learning", "only the stepping-stone needs · indicative", "Extra learning (indicative)\nLevels the stepping-stone needs but the target doesn't\nShare of going straight there · over 25% = long detour\nSame summed-level estimate as the split"),
     stoneHeader("pay", "Stepping-stone pay", "● median  | yours", "Stepping-stone pay\nBLS 2025 median\nOrange: below your salary or minimum"),
     stoneHeader(null, "Biggest jump", "one skill", "Biggest jump\nLargest single-skill increase on the route\nStep 1: before the stepping-stone · step 2: after"),
     stoneHeader(null, "Education & experience", "for the stepping-stone", "Education & experience\nBLS typical entry path of the stepping-stone job\nNot a hard requirement"),
@@ -1490,7 +1579,7 @@ function renderStoneTable() {
     const routeWrap = htmlEl("div", "bar-cell route-cell");
     routeWrap.append(routeGlyph(route));
     if (isDirect) cellText(routeWrap, route.skillsNeeded === 1 ? "1 new skill, all at once" : `All ${route.skillsNeeded} new skills at once`, "");
-    else cellText(routeWrap, `${fmtShare(route.stepShares[0])} learned there · ${fmtShare(route.stepShares[1])} after`, folded ? "" : { split: "Two smaller steps", first: "That job covers most of it", second: "Most of it comes after" }[splitVerdict(route).key]);
+    else cellText(routeWrap, `≈${fmtShare(route.stepShares[0])} of the gap there · ${fmtShare(route.stepShares[1])} after`, folded ? "" : { split: "Two smaller steps", first: "That job covers most of it", second: "Most of it comes after" }[splitVerdict(route).key]);
     const extra = isDirect ? 0 : detourShare(route);
     const extraCell = cellText(htmlEl("div", "bar-cell"), extra >= 0.005 ? `+${fmtShare(extra)}` : "None", "");
     const jumps = route.steps.map(biggestJump);
@@ -1557,11 +1646,14 @@ function renderStoneTable() {
 // One page, three steps. The step and the user's choices live in the URL hash, so the back button,
 // refresh and shared links all work, e.g. #route?cur=15-1232.00&t=15-1211.00,15-1252.00&sel=15-1211.00&sal=62000&min=55000
 
-const STEPS = ["setup", "compare", "route"];
+// Step 0 (the big picture, drawn by findings.js) is optional: the page opens on Step 1.
+const STEPS = ["overview", "setup", "compare", "route"];
 let currentStep = "setup";
 
 function stepAvailable(step) {
-  return step === "setup" || (Boolean(state.current) && analysisAvailable() && state.targets.length > 0);
+  if (step === "overview" || step === "setup") return true;
+  const ready = Boolean(state.current) && analysisAvailable() && state.targets.length > 0;
+  return step === "route" ? ready && state.targets.includes(state.selectedTarget) : ready;
 }
 
 function hashFor(step) {
@@ -1600,25 +1692,27 @@ function readHash() {
 }
 
 function renderStepper() {
+  const fieldName = state.current && FINDINGS ? FINDINGS.groups.get(state.current.slice(0, 2)) : null;
   const subs = {
+    overview: fieldName ? `Patterns across all jobs, with ${fieldName}` : "Patterns across all jobs",
     setup: state.current ? OCC.get(state.current).title : "Start here",
     compare: state.targets.length ? `Explore ${state.targets.length} career${state.targets.length === 1 ? "" : "s"} you're interested in` : "Pick at least one career first",
-    route: state.targets.length ? "Pick the goal career you're most interested in" : "Pick at least one career first",
+    route: state.targets.includes(state.selectedTarget) ? shortTitle(OCC.get(state.selectedTarget).title) : state.targets.length ? "Click a career in Step 2 first" : "Pick at least one career first",
   };
   document.querySelectorAll(".step-tab").forEach((tab) => {
     const step = tab.dataset.step;
     tab.disabled = !stepAvailable(step);
     tab.setAttribute("aria-current", step === currentStep ? "step" : "false");
     // Steps before the current one show a check mark (visited), the rest their number.
-    const done = STEPS.indexOf(step) < STEPS.indexOf(currentStep);
+    const done = step !== "overview" && STEPS.indexOf(step) < STEPS.indexOf(currentStep);
     tab.classList.toggle("done", done);
-    tab.querySelector(".step-num").textContent = done ? "✓" : String(STEPS.indexOf(step) + 1);
+    tab.querySelector(".step-num").textContent = done ? "✓" : String(STEPS.indexOf(step));
     tab.querySelector(".step-sub").textContent = subs[step];
   });
   const toRoute = $("#to-route");
   toRoute.disabled = !stepAvailable("route");
   toRoute.textContent = state.selectedTarget && state.targets.includes(state.selectedTarget)
-    ? `Plan your move to ${shortTitle(OCC.get(state.selectedTarget).title)} →` : "Plan your move →";
+    ? `Plan your move to ${shortTitle(OCC.get(state.selectedTarget).title)} →` : "Click a career above to plan your move";
   const next = $("#to-compare");
   next.disabled = !stepAvailable("compare");
   $("#to-compare-hint").textContent = !state.current ? "Choose your current occupation first."
@@ -1684,11 +1778,13 @@ function renderAnalysis() {
     renderNoTargetsAnalysis();
     return;
   }
-  if (!state.targets.includes(state.selectedTarget)) state.selectedTarget = state.targets[0];
+  // Step 3 plans the career picked in Step 2; nothing is preselected.
+  if (!state.targets.includes(state.selectedTarget)) state.selectedTarget = null;
+  renderComparison();
+  if (!state.selectedTarget) { $("#detail-grid").hidden = true; return; }
   $("#detail-grid").hidden = false;
   $("#detail-title").textContent = OCC.get(state.selectedTarget).title;
   renderCareerTabs();
-  renderComparison();
   renderRoutes();
   renderStoneChart();
   renderSkillLadder();
@@ -1716,6 +1812,7 @@ function renderAll() {
   if (!stepAvailable(currentStep)) goStep("setup", false);
   renderStepper();
   writeHash();
+  renderFindingsHooks();
 }
 
 // Charts are drawn to their container's width, so redraw them when a chart container's width changes
@@ -1769,6 +1866,19 @@ function bindControls() {
   document.querySelectorAll(".step-tab").forEach((tab) => tab.addEventListener("click", () => goStep(tab.dataset.step)));
   $("#to-compare").addEventListener("click", () => goStep("compare"));
   $("#to-route").addEventListener("click", () => goStep("route"));
+  // Step 0's shrinking-job lookup opens that job as the current job in Step 1.
+  window.addEventListener("findings:open-job", (event) => {
+    const occupation = OCC.get(event.detail?.code);
+    if (!occupation) return;
+    state.current = occupation.onet_soc;
+    state.profileOccupation = occupation.onet_soc;
+    normalizeTargetsAfterCurrentChange();
+    setSalaryDefaults(occupation);
+    state.selectedRoute = null;
+    syncInputs();
+    renderAll();
+    goStep("setup");
+  });
   document.querySelectorAll("[data-go]").forEach((link) => link.addEventListener("click", () => goStep(link.dataset.go)));
   $("#ladder-toggle").addEventListener("click", () => {
     showMinorSkills = !showMinorSkills;

@@ -8,20 +8,19 @@ Final project for NYU CS-GY 6313 Information Visualization.
 
 ## What it does
 
-The page has three steps, with a stepper at the top. The state is kept in the URL, so back, refresh and shared links all work.
+The page has four steps, with a stepper at the top. It opens on step 1; step 0 is optional. The state is kept in the URL, so back, refresh and shared links all work.
 
+0. **The big picture.** Four linked views over all 827,190 directed moves between the 910 occupations with complete skill profiles: how many jobs are within 3 skills and how many of those are worth it, which fields are hard to get into and to leave, how often a move to a related job pays more as the skill gap grows, and whether shrinking jobs have a good way out (with a lookup for one job). Up to three fields can be compared; once a job is picked in step 1, its field is added.
 1. **Set your job and goals.** Search your current occupation, enter your salary and the lowest salary you could accept, and pick up to five careers. Suggestions come from O\*NET Related Occupations ("Near your job", or "Like your picks" once careers are chosen), and a browse panel lets you explore similar careers by field.
 2. **Compare careers.**
-   - A sortable comparison table: number of skills to raise, typical pay against yours, projected job growth, job openings, and typical entry education.
-   - A heatmap of the skills to raise for each career, by O\*NET skill group.
-   - A rank chart that ranks the careers on each measure separately, with no weights.
+   - A sortable comparison table drawn as small charts (bars from zero on shared scales, a dot for pay against your salary): number of skills to raise, typical pay against yours, projected job growth, job openings, and typical entry education.
+   - A skill-gap heatmap: one row per skill to raise (sorted by the largest gap), one column per career; cell colour = levels to raise (five sequential classes) with the exact value printed in the cell.
+   - A rank chart that ranks the careers on each measure separately, with no weights; the selected career is highlighted and the others stay as context.
 3. **Plan your move.**
    - For one career, a table of routes: going straight there, or first working as a stepping-stone job. The table shows how the learning splits, the extra learning, the pay at the stepping-stone, the biggest single jump and the entry path.
    - A skill-by-skill chart, with O\*NET level examples that explain what each level means.
 
 A stepping-stone job is only proposed when O\*NET lists it as related to both your current job and the target. Less ideal stepping-stone jobs are folded but can be opened: those that help little toward the goal (under 25% of the learning happens there) and those that need too much extra learning (25–100% more). The page gives information, not advice.
-
-`site/findings.html` summarizes all 827,190 directed moves between the 910 occupations with complete skill profiles.
 
 Try the built-in sample ("Try a sample: IT help desk"): a computer user support specialist comparing five computer careers. It shows every kind of result: an even two-step split, a stepping-stone that covers most of the learning, one that leaves most of it for afterwards, no good stepping-stone, and nothing new to learn.
 
@@ -43,9 +42,9 @@ career-bridges-final/
 ├── data/processed/    Generated CSV / JSON / audit files
 ├── notebooks/         Data inventory, cleaning and skill-profile walkthrough
 ├── scripts/           Reproducible build scripts (enrich_dashboard_data.py adds O*NET level anchors and related occupations)
-├── analysis/          Python reference model and population analysis (career_model.py, insights.py, threshold_sensitivity.*)
+├── analysis/          Python reference model and population analysis (career_model.py, insights.py, findings_dashboard.py, threshold_sensitivity.*)
 ├── tests/             Model tests (unittest; pytest also works)
-├── site/              The dashboard (index.html) and the findings page (findings.html)
+├── site/              The dashboard (index.html; step 0 is drawn by findings.js)
 ├── docs/              Technical method and literature review
 └── qa/                Screenshot script and screenshots
 ```
@@ -58,7 +57,7 @@ The site, the analysis and the tests need only the Python 3.10+ standard library
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/site/` (dashboard) and `http://localhost:8000/site/findings.html` (findings). Opening `site/index.html` directly from disk does not work, because browsers block local pages from reading `data.json`.
+Then visit `http://localhost:8000/site/`. Opening `site/index.html` directly from disk does not work, because browsers block local pages from reading `data.json`.
 
 Run the tests:
 
@@ -84,6 +83,7 @@ After the notebooks, add the O\*NET anchors and related occupations, then regene
 ```bash
 python3 scripts/enrich_dashboard_data.py
 python3 analysis/insights.py
+python3 analysis/findings_dashboard.py
 ```
 
 ## Design principles

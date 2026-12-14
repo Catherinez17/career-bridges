@@ -1,0 +1,75 @@
+/* Findings page: four linked views in a 2 × 2 grid. Shares the dashboard's tokens from styles.css. */
+.fd-body { margin: 0; padding: 18px 24px 24px; background: var(--paper); }
+.fd-head > div:first-child { flex: 1; min-width: 0; }
+.fd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.fd-head h1 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.75rem); letter-spacing: -.02em; }
+.fd-summary { margin: 4px 0 8px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.fd-summary strong { color: var(--blue); font-weight: 800; }
+.fd-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0 10px; }
+.fd-card { border: 1px solid var(--line); border-top: 3px solid var(--blue); background: var(--panel); padding: 10px 14px 12px; }
+.fd-card strong { display: block; color: var(--ink); font-size: clamp(1.4rem, 2.4vw, 2rem); letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fd-card span { display: block; margin-top: 4px; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.fd-selection { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 28px; font-size: .8rem; color: var(--muted); }
+.fd-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.fd-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--panel); padding: 3px 10px; color: var(--ink); font-size: .78rem; cursor: pointer; }
+.fd-chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+.fd-chip b { font-weight: 800; }
+.fd-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.fd-back { font-size: .82rem; font-weight: 700; }
+.fd-pick { border: 1px solid var(--line-strong); background: var(--panel); padding: 3px 8px; font-size: .78rem; color: var(--ink); border-radius: 14px; }
+.fd-reset { border: 1px solid var(--ink); background: var(--panel); padding: 6px 16px; font-weight: 650; cursor: pointer; }
+.fd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.fd-view { border: 1px solid var(--line); background: var(--panel); padding: 12px 14px 10px; min-width: 0; }
+.fd-eyebrow { margin: 0 0 2px; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.fd-view h2 { margin: 0; font-size: 1.12rem; line-height: 1.3; letter-spacing: -.01em; }
+.fd-view h2 strong { color: var(--blue); }
+.fd-hint { margin: 4px 0 8px; color: var(--muted); font-size: .74rem; line-height: 1.4; }
+.fd-sub { margin: 4px 0 6px; color: var(--muted); font-size: .76rem; line-height: 1.45; min-height: 2.2em; }
+.fd-chart svg { display: block; width: 100%; height: auto; }
+.fd-foot { margin-top: 12px; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+.fd-foot p { margin: 0; }
+
+.fd-tick { fill: var(--muted); font-size: 10.5px; }
+.fd-axis { stroke: var(--line-strong); stroke-width: 1; }
+.fd-grid-line { stroke: #e6ecef; stroke-width: 1; }
+.fd-zero { stroke: var(--ink); stroke-width: 1; }
+.fd-axis-label { fill: var(--muted); font-size: 11px; }
+.fd-row-label { fill: var(--ink); font-size: 10.5px; cursor: pointer; }
+.fd-row-label.selected { font-weight: 800; }
+.fd-row-hit { fill: transparent; cursor: pointer; }
+.fd-row-hit:hover { fill: rgba(23, 39, 51, .05); }
+.fd-col-label { fill: var(--muted); font-size: 10px; }
+.fd-cell { cursor: pointer; }
+.fd-cell-diag { stroke: #ffffff; stroke-width: 1; }
+.fd-line { fill: none; stroke-width: 2.5; }
+.fd-line.all { stroke-width: 2.5; }
+.fd-end-label { font-size: 11px; font-weight: 760; }
+.fd-pt { stroke: #ffffff; stroke-width: 1.5; }
+.fd-bar-label { fill: var(--ink); font-size: 11px; }
+.fd-val { fill: var(--ink); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fd-legend-text { fill: var(--ink); font-size: 11px; }
+.fd-note { fill: var(--ink); font-size: 11px; font-weight: 700; }
+
+@media (max-width: 980px) {
+  .fd-grid { grid-template-columns: minmax(0, 1fr); }
+  .fd-head { flex-direction: column; }
+  .fd-cards { grid-template-columns: 1fr 1fr; }
+  .fd-actions { flex-direction: row; align-items: center; }
+}
+.tip-row span:last-child { white-space: nowrap; }
+.fd-def { margin: 3px 0 8px; color: var(--ink); font-size: .76rem; line-height: 1.4; }
+/* V4 lookup of one shrinking job */
+.fd-job { margin-top: 4px; font-size: .8rem; }
+.fd-job-hint { margin: 0; color: var(--muted); }
+.fd-job-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fd-job-pick select { max-width: 100%; min-height: 28px; border: 1px solid var(--line-strong); background: var(--panel); font: inherit; }
+.fd-job-card { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); background: var(--wash, #f4f7f8); }
+.fd-job-head { margin: 0 0 6px; }
+.fd-job-none { color: #b85f24; }
+.fd-job-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.fd-job-table th { text-align: left; color: var(--muted); font-weight: 650; font-size: .72rem; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); }
+.fd-job-table td { padding: 3px 8px 3px 0; }
+.fd-job-table td:not(:first-child), .fd-job-table th:not(:first-child) { text-align: right; white-space: nowrap; }
+.fd-job-note { margin: 0; color: var(--muted); }
+.fd-job-go { margin-top: 8px; border: 0; background: var(--blue); color: #fff; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+.fd-job-go:hover, .fd-job-go:focus-visible { background: #174a67; }
