@@ -1648,7 +1648,7 @@ function renderStoneTable() {
 
 // Step 0 (the big picture, drawn by findings.js) is optional: the page opens on Step 1.
 const STEPS = ["overview", "setup", "compare", "route"];
-let currentStep = "setup";
+let currentStep = "overview";
 
 function stepAvailable(step) {
   if (step === "overview" || step === "setup") return true;
@@ -1688,7 +1688,7 @@ function readHash() {
   setSalaryDefaults(OCC.get(state.current));
   if (params.has("sal") && isNumber(Number(params.get("sal")))) state.currentSalary = Number(params.get("sal"));
   if (params.has("min") && isNumber(Number(params.get("min")))) state.minSalary = Number(params.get("min"));
-  return STEPS.includes(stepPart) ? stepPart : "setup";
+  return STEPS.includes(stepPart) ? stepPart : "overview";
 }
 
 function renderStepper() {
@@ -1944,9 +1944,9 @@ async function start() {
     syncInputs();
     bindControls();
     renderAll();
-    goStep(initialStep || "setup", false);
+    goStep(initialStep || "overview", false);
     window.addEventListener("popstate", () => {
-      const step = readHash() || "setup";
+      const step = readHash() || "overview";
       syncInputs();
       renderAll();
       goStep(step, false);
