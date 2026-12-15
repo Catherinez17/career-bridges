@@ -19,7 +19,7 @@
   /* Selection = warm amber, a different hue from the blue data marks (blue/yellow stays distinct under
      red-green colour-vision deficiency). Always paired with a non-colour cue: thick left bar, bold text, ▸. */
   --select: #a86b00;
-  --select-soft: #fff3d1;
+  --select-soft: #ffedbd;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--paper);
   color: var(--ink);
@@ -82,6 +82,7 @@ main { padding-block: 22px 20px; }
 .suggestion-card strong { display: block; font-size: .73rem; line-height: 1.25; }
 .suggestion-card small { display: block; margin-top: 3px; color: var(--muted); font-size: .63rem; font-weight: 520; }
 .suggestion-card .result-action { align-self: center; }
+.suggestion-card small.card-pay { margin-top: 1px; color: var(--ink); }
 .choice-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 .choice-card { position: relative; }
 .choice-card input { position: absolute; opacity: 0; pointer-events: none; }
@@ -142,7 +143,7 @@ input[type="range"] { width: 100%; }
 .comparison tbody tr { border-bottom: 1px solid #e3e9ec; cursor: pointer; }
 .comparison tbody tr:hover { background: var(--wash); }
 /* Selected career, same method in every Step 2 view: light amber fill + amber frame + ▸ + bold name. */
-.comparison tbody tr.selected { background: var(--select-soft); outline: 2px solid var(--select); outline-offset: -2px; }
+.comparison tbody tr.selected { background: var(--select-soft); outline: 3px solid var(--select); outline-offset: -3px; }
 .comparison tbody tr.selected .career-name { font-weight: 800; }
 .comparison:not(.stone-table) tbody tr.selected .career-name::before { content: "▸ "; color: var(--select); }
 .comparison td, .comparison tbody th { padding: 12px 10px; vertical-align: top; }
@@ -180,9 +181,13 @@ input[type="range"] { width: 100%; }
 /* ③ skills */
 .ladder-panel .chart { min-height: 160px; }
 .ladder-hit { fill: transparent; }
+.ladder-row { cursor: pointer; }
 .ladder-row:hover .ladder-hit, .ladder-row:focus .ladder-hit { fill: #f6f8fa; }
-.ladder-row.explained .ladder-hit { fill: var(--select-soft); }
+/* shown in the panel (hover preview or default): light tint; clicked (pinned): the page's selection amber */
+.ladder-row.explained .ladder-hit { fill: #fdf7e6; }
 .ladder-row.explained .ladder-label { fill: var(--ink); font-weight: 800; }
+.ladder-row.pinned .ladder-hit { fill: var(--select-soft); stroke: var(--select); stroke-width: 3; }
+.ladder-row.pinned .ladder-label { fill: var(--ink); font-weight: 800; }
 .ladder-row:focus { outline: none; }
 .ladder-label { fill: var(--muted); font-size: 11.5px; }
 .ladder-label.counted { fill: var(--ink); font-weight: 500; }
@@ -598,7 +603,7 @@ button[data-tip], tr[data-tip], g[data-tip], .suggestion-card[data-tip], .sort-h
 .heat-cell.on-dark { color: #ffffff; }
 /* Selected career in the heatmap: only its column header is highlighted (fill + frame + ▸ + bold), so the
    amber never mixes with the blue gap classes in the cells. */
-.heat-career.selected { background: var(--select-soft); box-shadow: inset 0 0 0 2px var(--select); }
+.heat-career.selected { background: var(--select-soft); box-shadow: inset 0 0 0 3px var(--select); }
 .heat-career.selected .heat-career-button { padding-left: 6px; }
 .heat-grid tbody tr:hover .heat-skill { color: var(--blue); }
 .heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 8px; font-size: .68rem; color: var(--muted); }
@@ -614,27 +619,31 @@ button[data-tip], tr[data-tip], g[data-tip], .suggestion-card[data-tip], .sort-h
 .comparison:not(.stone-table) .bar-cell { min-width: 0; }
 
 
-/* Does the order depend on what you care about? (rank lines: selected career strong, others as context) */
+/* Does the order depend on what you care about? (one coloured rank line per career; selected one ringed in amber, others faded) */
 .bump-axis { stroke: var(--line-strong); stroke-width: 1; }
 .bump-head { fill: var(--ink); font-size: 13px; font-weight: 760; }
 .bump-sub { fill: var(--muted); font-size: 10.5px; }
 .bump-line { cursor: pointer; }
 .bump-line:focus { outline: none; }
 .bump-hit { stroke: transparent; stroke-width: 18; }
-.bump-path { stroke: #c4ced4; stroke-width: 2; }
-.bump-node { fill: #ffffff; stroke: #aab7bf; stroke-width: 2; }
-.bump-label { fill: var(--muted); font-size: 12.5px; }
-.bump-letter { fill: var(--muted); font-size: 10px; font-weight: 760; }
-.bump-line.selected .bump-path { stroke: var(--select); stroke-width: 4; }
-.bump-line.selected .bump-node { fill: var(--select-soft); stroke: var(--select); stroke-width: 2.5; }
-.bump-rank { fill: var(--ink); font-size: 11px; font-weight: 800; pointer-events: none; }
-.bump-value { fill: var(--ink); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; pointer-events: none; }
-.bump-label-bg { fill: var(--select-soft); stroke: var(--select); stroke-width: 1.5; }
-.bump-line.selected .bump-label { fill: var(--ink); font-weight: 800; }
-.sensitivity-chart svg:has(.bump-line:not(.selected):hover) .bump-line.selected { opacity: .35; }
-.bump-line:not(.selected):hover .bump-path { stroke: var(--ink); stroke-width: 3; }
-.bump-line:not(.selected):hover .bump-node { stroke: var(--ink); }
-.bump-line:not(.selected):hover .bump-label { fill: var(--ink); font-weight: 760; }
+.bump-path { stroke: var(--bump, #c4ced4); stroke-width: 2.5; opacity: .85; }
+.bump-node { fill: #ffffff; stroke: var(--bump, #aab7bf); stroke-width: 2.5; }
+.bump-label { fill: var(--bump, var(--muted)); font-size: 12.5px; font-weight: 700; }
+.bump-letter { fill: var(--bump, var(--muted)); font-size: 10px; font-weight: 800; }
+.bump-line.selected .bump-path { stroke-width: 5; opacity: 1; }
+.bump-line.selected .bump-node { fill: var(--bump); stroke: #ffffff; stroke-width: 2; }
+.bump-rank { fill: var(--bump, var(--ink)); font-size: 10.5px; font-weight: 800; pointer-events: none; }
+.bump-line.selected .bump-rank { fill: #ffffff; font-size: 11px; }
+.bump-value { fill: var(--bump, var(--ink)); font-size: 10.5px; font-weight: 700; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; pointer-events: none; }
+.bump-line.selected .bump-value { font-size: 11.5px; font-weight: 800; }
+.bump-line.selected .bump-label { fill: var(--ink); font-weight: 850; }
+.bump-ring { fill: none; stroke: var(--select); stroke-width: 4; }
+.bump-label-bg { fill: var(--select-soft); stroke: var(--select); stroke-width: 2.5; }
+/* With a career selected, the others fade; hovering one brings it partway back so the selection stays strongest. */
+.sensitivity-chart svg:has(.bump-line.selected) .bump-line:not(.selected) { opacity: .3; }
+.sensitivity-chart svg:has(.bump-line.selected) .bump-line:not(.selected):hover { opacity: .7; }
+/* With nothing selected, hovering a line fades the rest. */
+.sensitivity-chart svg:not(:has(.bump-line.selected)):has(.bump-line:hover) .bump-line:not(:hover) { opacity: .3; }
 .bump-key { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; font-size: .74rem; }
 .bump-key button { display: flex; align-items: baseline; gap: 8px; width: 100%; border: 0; background: none; padding: 3px 4px; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .bump-key-letter { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border: 2px solid #aab7bf; border-radius: 50%; font-size: .64rem; font-weight: 800; color: var(--muted); }
@@ -652,3 +661,4 @@ button[data-tip], tr[data-tip], g[data-tip], .suggestion-card[data-tip], .sort-h
 .overview-skip { flex: none; }
 .overview-selection { margin: 4px 0 2px; }
 .overview .fd-grid { margin-top: 10px; }
+

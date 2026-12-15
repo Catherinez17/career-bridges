@@ -78,10 +78,12 @@ def build_related_graph(occupations: dict[str, dict], allowed: set[str]) -> dict
 
 
 def directed_gaps(from_levels: list[float], to_levels: list[float]) -> list[float]:
+    """How far each skill must rise (0 where the current job is already at or above the target)."""
     return [max(0.0, b - a) for a, b in zip(from_levels, to_levels)]
 
 
 def skills_to_raise(from_levels: list[float], to_levels: list[float]) -> int:
+    """Number of skills that must rise by at least one level."""
     return sum(1 for g in directed_gaps(from_levels, to_levels) if g >= ONE_LEVEL - EPS)
 
 
@@ -94,6 +96,7 @@ class Step:
 
 
 def step(model: Model, a: str, b: str) -> Step:
+    """Skill gap summary for one move a -> b."""
     gaps = directed_gaps(model.levels(a), model.levels(b))
     return Step(
         skills_to_raise=sum(1 for g in gaps if g >= ONE_LEVEL - EPS),

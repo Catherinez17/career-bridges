@@ -65,7 +65,7 @@
 .fd-job-pick select { max-width: 100%; min-height: 28px; border: 1px solid var(--line-strong); background: var(--panel); font: inherit; }
 .fd-job-card { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); background: var(--wash, #f4f7f8); }
 .fd-job-head { margin: 0 0 6px; }
-.fd-job-none { color: #b85f24; }
+.fd-job-none { color: #3d4c56; }
 .fd-job-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .fd-job-table th { text-align: left; color: var(--muted); font-weight: 650; font-size: .72rem; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); }
 .fd-job-table td { padding: 3px 8px 3px 0; }
@@ -73,3 +73,12 @@
 .fd-job-note { margin: 0; color: var(--muted); }
 .fd-job-go { margin-top: 8px; border: 0; background: var(--blue); color: #fff; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
 .fd-job-go:hover, .fd-job-go:focus-visible { background: #174a67; }
+.fd-pick:disabled { opacity: .6; cursor: not-allowed; }
+@keyframes fd-flash { 0%, 60% { background: var(--select-soft); color: var(--ink); } 100% { background: transparent; } }
+.fd-flash { animation: fd-flash 1.6s ease-out; border-radius: 3px; padding: 1px 3px; }
+
+/* V2: hovering or focusing a group dims the other groups */
+#view-fields [data-cat] { transition: opacity .15s; }
+#view-fields .fd-dim { opacity: .12; }
+.fd-legend-item { cursor: default; outline: none; }
+.fd-legend-item:focus-visible .fd-legend-text { text-decoration: underline; }

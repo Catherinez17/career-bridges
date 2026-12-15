@@ -2,7 +2,10 @@
 // Selection = up to three starting fields (SOC major groups), shared by all four views.
 (() => {
   const NS = "http://www.w3.org/2000/svg";
-  const HUES = ["#b85f24", "#23877b", "#6f5b8f"]; // dashboard tokens --orange, --teal, --purple (all ≥ 4.5:1 on white)
+  // Comparison colours: hues no view already uses for something else (blues = pay / exits,
+  // the five V2 group colours; bright amber is the dashboard's "selected" colour). All ≥ 4.5:1 on white.
+  const HUES = ["#c2185b", "#9a7816", "#5e35b1"];
+  const FADE = "#d5dde2";
   const ALL_HUE = "#2a6f97"; // dashboard --blue: "all occupations" is the main series, as in the dashboard
   const MAX_SEL = 3;
   const fmt1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
@@ -16,7 +19,6 @@
   const short = (t) => { const c = t.split(",")[0]; return c.length > 34 ? `${c.slice(0, 32).trim()}…` : c; };
   const num = (n) => Number(n).toLocaleString();
   const usd = (w) => `$${Math.round(w).toLocaleString("en-US")}`;
-  const CLICK = (code) => (selected.includes(code) ? "Click to remove from the comparison." : "Click to compare this field.");
 
   let D = null;
   const params = new URLSearchParams(location.search);
@@ -41,25 +43,45 @@
   const hueOf = (code) => (code === "all" ? ALL_HUE : HUES[selected.indexOf(code)]);
   const focus = () => (selected.length ? selected[selected.length - 1] : "all");
 
+  // Add or remove a field. When the comparison is full, a new field is not added: the user removes
+  // one first (nothing is dropped behind their back).
+  const full = () => selected.length >= MAX_SEL;
   function toggle(code) {
     const i = selected.indexOf(code);
     if (i >= 0) selected.splice(i, 1);
-    else {
-      if (selected.length >= MAX_SEL) selected.shift();
-      selected.push(code);
-    }
+    else if (full()) { flashFull(); return; }
+    else selected.push(code);
     render();
+  }
+  function flashFull() {
+    const n = document.getElementById("fd-count");
+    n.classList.remove("fd-flash");
+    void n.offsetWidth; // restart the highlight
+    n.classList.add("fd-flash");
+  }
+  // Clickable marks: add/remove on click; shown as not clickable while the comparison is full.
+  function pickable(node, code) {
+    node.dataset.fdCode = code;
+    node.addEventListener("click", () => toggle(code));
+  }
+  function markPickable() {
+    document.querySelectorAll("[data-fd-code]").forEach((n) => {
+      n.style.cursor = full() && !selected.includes(n.dataset.fdCode) ? "not-allowed" : "";
+    });
   }
 
   // ---------- header ----------
   function renderHeader() {
     document.getElementById("fd-summary").textContent =
-      `${D.totals.moves.toLocaleString()} possible moves between ${D.totals.occupations} occupations, scored with O*NET skill levels and BLS pay and growth.`;
-    document.getElementById("fd-count").textContent = selected.length
+      `${D.totals.moves.toLocaleString()} moves between ${D.totals.occupations} jobs, using O*NET skills and BLS pay and growth.`;
+    document.getElementById("fd-count").textContent = full()
+      ? `Comparing ${MAX_SEL} fields (the most) · remove one to add another:`
+      : selected.length
       ? `Comparing ${selected.length} of ${D.groups.length} starting fields:`
       : `Showing all ${D.groups.length} fields · pick up to ${MAX_SEL} to compare:`;
     const pick = document.getElementById("fd-pick");
-    pick.innerHTML = `<option value="">+ Compare a field…</option>` +
+    pick.disabled = full();
+    pick.innerHTML = full() ? `<option value="">Up to ${MAX_SEL} fields</option>` : `<option value="">+ Compare a field…</option>` +
       D.groups.filter((g) => !selected.includes(g.code)).map((g) => `<option value="${g.code}">${g.name}</option>`).join("");
     pick.onchange = () => { if (pick.value) toggle(pick.value); };
     const chips = document.getElementById("fd-chips");
@@ -84,7 +106,20 @@
     { key: "T", name: "Production & transport", short: "Production", soc: [51, 53] },
   ];
   const catOf = (code) => CATS.find((c) => Number(code) >= c.soc[0] && Number(code) <= c.soc[1]);
-  const BAND_INK = { P: "#1f5577", S: "#8a4519", O: "#1d6b61", C: "#56466f", T: "#6e5610" };
+  // One mid-lightness family told apart by hue: blue, pink, teal, khaki, terracotta (OKLCH L 0.56–0.68,
+  // hues 35–345° spread out so no two are both "blue" or both "green").
+  // Hue is not the only cue: each group also has its own point shape (GROUP_SHAPE), so groups can be told
+  // apart in greyscale or with colour-vision deficiency. Hues near the comparison colours (magenta, dark
+  // gold, violet) and the selection/warning oranges are left out.
+  const BAND_INK = { P: "#4d78b7", S: "#a85e89", O: "#3baca6", C: "#9c963e", T: "#ab5a46" };
+  // circle, square, triangle, diamond, plus: one per BLS group, centred on (x, y) with "radius" r
+  const GROUP_SHAPE = {
+    P: (x, y, r) => `M${x - r},${y}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0Z`,
+    S: (x, y, r) => { const a = r * 0.88; return `M${x - a},${y - a}h${2 * a}v${2 * a}h${-2 * a}Z`; },
+    O: (x, y, r) => { const a = r * 1.2; return `M${x},${y - a}L${x + a * 0.95},${y + a * 0.7}L${x - a * 0.95},${y + a * 0.7}Z`; },
+    C: (x, y, r) => { const a = r * 1.2; return `M${x},${y - a}L${x + a},${y}L${x},${y + a}L${x - a},${y}Z`; },
+    T: (x, y, r) => { const a = r * 1.05, b = r * 0.38; return `M${x - b},${y - a}h${2 * b}v${a - b}h${a - b}v${2 * b}h${b - a}v${a - b}h${-2 * b}v${b - a}h${b - a}v${-2 * b}h${a - b}Z`; },
+  };
 
   // ---------- V2: how hard is each field to get into, and to leave? ----------
   function fieldMargins() {
@@ -112,11 +147,23 @@
     const x = (v) => l + (v / maxV) * w;
     const y = (v) => t + h - (v / maxV) * h;
     const s = svg(document.getElementById("view-fields"), W, H, "How hard each field is to get into versus to leave");
-    // group legend
+    // Hovering or focusing a group (legend item or point) dims the other groups, so a group can be
+    // picked out without telling the hues apart. Off while a field is selected.
+    const anySel = selected.length > 0;
+    const isolate = (key) => { if (!anySel) s.querySelectorAll("[data-cat]").forEach((n) => n.classList.toggle("fd-dim", !!key && n.dataset.cat !== key)); };
+    const hoverCat = (node, key) => {
+      node.addEventListener("mouseenter", () => isolate(key));
+      node.addEventListener("mouseleave", () => isolate(null));
+      node.addEventListener("focus", () => isolate(key));
+      node.addEventListener("blur", () => isolate(null));
+    };
     let gx = l;
     CATS.forEach((c) => {
-      el("circle", { cx: gx + 5, cy: 10, r: 5, fill: BAND_INK[c.key] }, s);
-      text(s, gx + 13, 14, c.short, { class: "fd-legend-text" });
+      const item = el("g", { "data-cat": c.key, class: "fd-legend-item", tabindex: anySel ? null : 0, role: "img", "aria-label": `${c.name}: highlight its fields` }, s);
+      el("rect", { x: gx - 2, y: 1, width: c.short.length * 6.2 + 20, height: 18, fill: "transparent" }, item);
+      el("path", { d: GROUP_SHAPE[c.key](gx + 5, 10, 5), fill: BAND_INK[c.key] }, item);
+      text(item, gx + 13, 14, c.short, { class: "fd-legend-text" });
+      hoverCat(item, c.key);
       gx += c.short.length * 6.2 + 30;
     });
     // grid + axes
@@ -140,29 +187,29 @@
     // dots, then labels placed greedily to avoid overlaps
     const placed = [];
     const overlaps = (bx) => placed.some((p) => bx.x < p.x + p.w && bx.x + bx.w > p.x && bx.y < p.y + p.h && bx.y + bx.h > p.y);
+    // comparing: the group colours step back so only the compared fields carry colour
+    if (anySel) s.querySelectorAll(".fd-legend-item").forEach((c) => c.setAttribute("opacity", 0.35));
     const pts = G.map((g, i) => ({ g, i, px: x(enter[i]), py: y(leave[i]) }));
-    pts.forEach((p) => placed.push({ x: p.px - 7, y: p.py - 7, w: 14, h: 14 }));
-    pts.forEach(({ g, i, px, py }) => {
+    pts.forEach((p) => placed.push({ x: p.px - 6, y: p.py - 6, w: 12, h: 12 }));
+    [...pts].sort((p, q) => selected.includes(p.g.code) - selected.includes(q.g.code)).forEach(({ g, i, px, py }) => {
       const sel = selected.includes(g.code);
-      const c = el("circle", { cx: px, cy: py, r: sel ? 8 : 6.5, fill: BAND_INK[catOf(g.code).key], stroke: sel ? hueOf(g.code) : "#ffffff", "stroke-width": sel ? 3 : 1.5, class: "fd-cell" }, s);
-      const ex = D.by_group[g.code].extremes;
+      const cat = catOf(g.code);
+      const c = el("path", { d: GROUP_SHAPE[cat.key](px, py, sel ? 7 : 5.5), fill: sel ? hueOf(g.code) : anySel ? FADE : BAND_INK[cat.key], stroke: "#ffffff", "stroke-width": 1.5, class: "fd-cell", "data-cat": cat.key }, s);
+      hoverCat(c, catOf(g.code).key);
       c.setAttribute("data-tip", [
         `${g.name} · ${g.occupations} occupations`,
+        `Group\t${cat.name}`,
         `To get into (avg)\t${nSkills(enter[i])} to raise`,
         `To leave (avg)\t${nSkills(leave[i])} to raise`,
-        `Easiest to get into: ${ex.enter_easiest.title} (${nSkills(ex.enter_easiest.skills)})`,
-        `Hardest to get into: ${ex.enter_hardest.title} (${nSkills(ex.enter_hardest.skills)})`,
-        CLICK(g.code),
       ].join("\n"));
-      c.addEventListener("click", () => toggle(g.code));
+      pickable(c, g.code);
     });
     // label the extreme points first so they always get the best spot
     const order = [...pts].sort((a, b2) => Math.abs(enter[b2.i] - leave[b2.i]) - Math.abs(enter[a.i] - leave[a.i]));
     order.forEach(({ g, i, px, py }) => {
       const sel = selected.includes(g.code);
-      const extreme = enter[i] === Math.max(...enter) || leave[i] === Math.max(...leave);
       const label = g.name;
-      const tw = label.length * (extreme || sel ? 6.4 : 5.7), th = 12;
+      const tw = label.length * (sel ? 6.4 : 5.7), th = 12;
       const cands = [];
       [10, 22, 36].forEach((d) => [-6, -16, 4, -26, 14].forEach((dy) => { cands.push([d, dy, "start"], [-d, dy, "end"]); }));
       cands.push([-tw / 2, -22, "start"], [-tw / 2, 10, "start"]);
@@ -173,11 +220,11 @@
         placed.push(bx);
         if (Math.abs(dx) > 12 || dy < -8 || dy > 6) {
           const ex = anchor === "end" ? bx.x + bx.w : bx.x;
-          el("line", { x1: px, y1: py, x2: ex, y2: bx.y + th / 2, stroke: "#91a2ad", "stroke-width": 0.8, "pointer-events": "none" }, s);
+          el("line", { x1: px, y1: py, x2: ex, y2: bx.y + th / 2, stroke: "#91a2ad", "stroke-width": 0.8, "pointer-events": "none", "data-cat": catOf(g.code).key }, s);
         }
         text(s, px + dx, py + dy + 10, label, {
-          "text-anchor": anchor, "font-size": extreme || sel ? 11.5 : 10.5, "font-weight": extreme || sel ? 800 : 500,
-          fill: sel ? hueOf(g.code) : extreme ? "#172733" : "#3d4c56", "pointer-events": "none",
+          "text-anchor": anchor, "font-size": sel ? 11.5 : 10.5, "font-weight": sel ? 800 : 500,
+          fill: sel ? hueOf(g.code) : anySel ? "#91a2ad" : "#3d4c56", "pointer-events": "none", "data-cat": catOf(g.code).key,
         });
         break;
       }
@@ -187,19 +234,20 @@
   // ---------- V3: does a harder move pay more? ----------
   // Only moves between jobs O*NET lists as related. Line = share whose target has a higher BLS 2025
   // median wage; the number of moves is printed under each skill count. Selected fields get their
-  // own line (skill counts with at least 20 moves).
+  // own line: under 10 moves = not drawn, 10–49 = hollow point, 50+ = solid point.
   function payTip(name, G, i) {
-    const ex = G.example_related[i];
+    const need = i === 0 ? "no new skills" : i === 12 ? "12 or more new skills" : `${i} new skill${i === 1 ? "" : "s"}`;
+    const n = G.pay_n_related[i], up = G.pay_up_related[i];
     return [
-      `${name} · ${i === 12 ? "12 or more skills" : nSkills(i)} to raise`,
-      `Moves to a related job\t${num(G.pay_n_related[i])}`,
-      `New job pays more\t${Math.round((100 * G.pay_up_related[i]) / G.pay_n_related[i])}% (${num(G.pay_up_related[i])})`,
-      `Typical pay change\t${signed(G.pay_change_related[i])}`,
-      ...(ex ? [`Typical move: ${ex.from} → ${ex.to} (${signed(ex.pay_change)})`] : []),
+      `${name}: related jobs needing ${need}`,
+      `${num(up)} of ${num(n)} pay more (${Math.round((100 * up) / n)}%)`,
+      `Median pay change: ${signed(G.pay_change_related[i])}`,
     ].join("\n");
   }
   function renderPay() {
-    const W = 640, H = 330, l = 44, r = 12, t = 20, b = 70;
+    // one extra row of move counts under the axis for each compared field, plus a key line
+    const W = 640, l = 58, r = 12, t = 20, b = 70 + (selected.length ? 14 * selected.length + 16 : 0);
+    const H = 260 + b;
     const w = W - l - r, h = H - t - b;
     const band = w / 13;
     const x = (i) => l + band * i + band / 2;
@@ -209,11 +257,13 @@
     const share = (up, n, min) => up.map((u, i) => (n[i] >= min ? (100 * u) / n[i] : null));
     const rel = share(A.pay_up_related, A.pay_n_related, 1);
     document.getElementById("view-pay-title").innerHTML =
-      `Among related jobs, the bigger the skill gap, the more often the move pays more: <strong>${Math.round(rel[0])}%</strong> → <strong>${Math.round(rel[12])}%</strong>`;
+      `Related jobs that need more new skills are more likely to pay more: <strong>${Math.round(rel[0])}%</strong> → <strong>${Math.round(rel[12])}%</strong>`;
     [0, 25, 50, 75, 100].forEach((v) => {
       el("line", { x1: l, x2: l + w, y1: y(v), y2: y(v), class: v === 50 ? "fd-zero" : "fd-grid-line" }, s);
       text(s, l - 6, y(v) + 4, `${v}%`, { class: "fd-tick", "text-anchor": "end" });
     });
+    // y-axis title, rotated along the axis
+    text(s, 0, 0, "share of related moves that pay more", { class: "fd-axis-label", "text-anchor": "middle", transform: `translate(11,${t + h / 2}) rotate(-90)` });
     // break the line where a bin has too few moves, instead of bridging the gap
     const path = (vals) => vals.map((v, i) => (v === null ? "" : `${i && vals[i - 1] !== null ? "L" : "M"}${x(i)},${y(v)}`)).join("");
     const anySel = selected.length > 0;
@@ -228,23 +278,34 @@
     });
     text(s, l - 6, t + h + 15, "skills", { class: "fd-tick", "text-anchor": "end" });
     text(s, l - 6, t + h + 30, "moves", { "font-size": 9.5, fill: "#5d6c76", "text-anchor": "end" });
-    text(s, l + w / 2, H - 6, "skills to raise for the move (number of related-job moves below)", { class: "fd-axis-label", "text-anchor": "middle" });
-    // selected fields as their own lines (bins with at least 20 moves)
-    selected.forEach((g) => {
+    text(s, l + w / 2, H - 6, "skills to raise · moves at each count", { class: "fd-axis-label", "text-anchor": "middle" });
+    // selected fields as their own lines: skill counts with fewer than 10 moves are left out (their count
+    // is faded), and 10–49 moves are drawn hollow with a dashed link, so a thin point is not over-read
+    const FEW = 10, THIN = 50;
+    selected.forEach((g, k) => {
       const G = D.by_group[g];
-      const vals = share(G.pay_up_related, G.pay_n_related, 20);
-      el("path", { d: path(vals), fill: "none", stroke: hueOf(g), "stroke-width": 2.2 }, s);
+      const vals = share(G.pay_up_related, G.pay_n_related, FEW);
+      const thin = (i) => G.pay_n_related[i] < THIN;
+      vals.forEach((v, i) => {
+        if (!i || v === null || vals[i - 1] === null) return;
+        el("line", { x1: x(i - 1), y1: y(vals[i - 1]), x2: x(i), y2: y(v), stroke: hueOf(g), "stroke-width": 2.2, "stroke-dasharray": thin(i) || thin(i - 1) ? "4 3" : null }, s);
+      });
       vals.forEach((v, i) => {
         if (v === null) return;
-        const c = el("circle", { cx: x(i), cy: y(v), r: 3.8, fill: hueOf(g), stroke: "#ffffff", "stroke-width": 1.5 }, s);
+        const c = el("circle", { cx: x(i), cy: y(v), r: 3.8, fill: thin(i) ? "#ffffff" : hueOf(g), stroke: thin(i) ? hueOf(g) : "#ffffff", "stroke-width": thin(i) ? 1.8 : 1.5 }, s);
         c.setAttribute("data-tip", payTip(groupName(g), G, i));
       });
+      // this field's own number of moves at each skill count
+      const ny = t + h + 30 + 14 * (k + 1);
+      el("circle", { cx: l - 10, cy: ny - 3.5, r: 4, fill: hueOf(g) }, s);
+      G.pay_n_related.forEach((n, i) => text(s, x(i), ny, n.toLocaleString(), { "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: hueOf(g), opacity: n < FEW ? 0.55 : 1 }));
       const last = vals.reduce((a, v, i) => (v === null ? a : i), -1);
       if (last >= 0 && last < 12) text(s, x(last) + 6, y(vals[last]) + 4, groupName(g), { "font-size": 10.5, "font-weight": 800, fill: hueOf(g), stroke: "#ffffff", "stroke-width": 3, "paint-order": "stroke" });
     });
-    // what the 12+ group is made of
-    [`The ${A.pay_n_related[12].toLocaleString()} related moves needing 12+ skills are mostly`, "career ladders, e.g. Waiters → Chefs and Head Cooks,", "Orderlies → Acute Care Nurses"].forEach((ln, k) =>
-      text(s, x(0) - band / 2, y(96) + k * 14, ln, { "font-size": 10.5, fill: "#5d6c76" }));
+    if (selected.length) {
+      text(s, l + w / 2, t + h + 30 + 14 * selected.length + 16, "Compared fields: faded number = under 10 moves, not drawn · hollow point = 10–49 moves", { "font-size": 10, fill: "#5d6c76", "text-anchor": "middle" });
+    }
+    // (what the 12+ group is made of is in the V3 info note)
   }
 
   // ---------- V1: how many ways out do I have? ----------
@@ -273,7 +334,6 @@
     const cut1 = wages[Math.floor(wages.length / 3)], cut2 = wages[Math.floor((2 * wages.length) / 3)];
     const bandOf = (w) => (w < cut1 ? 0 : w < cut2 ? 1 : 2);
     const med = (arr) => { const v = [...arr].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
-    const top = O.filter((o) => bandOf(o.wage) === 2);
     const W = 640, l = 10, r = 14, R = 1.6;
     const w = W - l - r;
     const maxV = Math.max(...O.map((o) => o.reach));
@@ -291,7 +351,7 @@
     const rowTop = [t + 16, 0];
     const extra = selected.length * 13;
     rowTop[1] = rowTop[0] + 2 * spread[0] + 46 + extra;
-    const H = rowTop[1] + 2 * spread[1] + 46 + extra;
+    const H = rowTop[1] + 2 * spread[1] + 46 + extra + 30;
     const s = svg(document.getElementById("view-ways"), W, H, "Number of reachable and worthwhile jobs per occupation");
     const mReach = med(O.map((o) => o.reach)), mWorth = med(O.map((o) => o.worth));
     document.getElementById("view-ways-title").innerHTML =
@@ -319,17 +379,14 @@
           fill: sel ? hueOf(p.o.group) : anySel ? "#d7e6f2" : PAY_BANDS[bandOf(p.o.wage)].fill,
           class: "fd-cell",
         }, s);
-        const b = p.o.best;
         c.setAttribute("data-tip", [
           `${p.o.title}`,
           `${groupName(p.o.group)}`,
           `Median pay\t${usd(p.o.wage)}`,
           `Jobs within 3 skills\t${num(p.o.reach)}`,
           `…growing, no pay cut\t${num(p.o.worth)}`,
-          b ? `Easiest related one: ${b.title} (${nSkills(b.skills)}, ${signed(b.pay_change)} pay)` : "None of the worthwhile jobs is O*NET-related",
-          CLICK(p.o.group),
         ].join("\n"));
-        c.addEventListener("click", () => toggle(p.o.group));
+        pickable(c, p.o.group);
       });
       // median markers: all occupations, plus each selected field
       const marks = [["all", med(O.map((o) => o[row.key]))], ...selected.map((g) => [g, med(O.filter((o) => o.group === g).map((o) => o[row.key]))])];
@@ -341,21 +398,19 @@
         text(s, mx + 4, cy + spread[ri] + 14 + mi * 13, `${g === "all" ? "median, all jobs" : `median, ${groupName(g)}`}: ${v}`, { "font-size": 10.5, "font-weight": 800, fill: col, stroke: "#ffffff", "stroke-width": 3, "paint-order": "stroke" });
       });
     });
-    // annotation: the reversal for the best-paid third, in the empty right of the bottom row
-    const ax = l + x(maxV * 0.52), ay2 = rowTop[1] + spread[1] + 4;
-    text(s, ax, ay2 - 8, `Jobs paying over $${Math.round(cut2 / 1000)}k:`, { "font-size": 12, "font-weight": 800, fill: "#08306b" });
-    text(s, ax, ay2 + 10, `most doors (${med(top.map((o) => o.reach))}), fewest worth it (${med(top.map((o) => o.worth))})`, { "font-size": 12, "font-weight": 800, fill: "#08306b" });
+    // (the best-paid third's reversal, most doors but fewest worth it, is stated in the V1 info note)
     // shared axis under the bottom row
-    const ay = H - 8;
+    const ay = H - 24;
     for (let v = 0; v <= maxV; v += 100) text(s, l + x(v), ay, String(v), { class: "fd-tick", "text-anchor": "middle" });
+    text(s, l + w / 2, H - 6, "number of jobs (both rows share this axis)", { class: "fd-axis-label", "text-anchor": "middle" });
   }
 
   // ---------- V4: is there a way out of a shrinking job? ----------
   // One bar per field = its occupations that BLS projects to shrink, split by how many
-  // "good exits" each has (≤3 skills, growing, no pay cut). Orange = no exit (dashboard --orange
-  // is the warning colour); blues = more exits, darker = more.
+  // "good exits" each has (≤3 skills, growing, no pay cut). No exit = grey with diagonal hatching
+  // (no hue, so it never reads as "selected" amber or the gold comparison colour); blues = more exits.
   const EXIT_BANDS = [
-    { lo: 0, hi: 0, label: "no exit", fill: "#b85f24", ink: "#ffffff" },
+    { lo: 0, hi: 0, label: "no exit", fill: "url(#fd-hatch)", ink: "#172733" },
     { lo: 1, hi: 9, label: "1–9", fill: "#c6dbef", ink: "#172733" },
     { lo: 10, hi: 49, label: "10–49", fill: "#6baed6", ink: "#172733" },
     { lo: 50, hi: Infinity, label: "50+", fill: "#2a6f97", ink: "#ffffff" },
@@ -379,6 +434,9 @@
     const noExit = dec.filter((d) => d.exits === 0);
     const H = t + rows.length * rowH + (k === "all" ? 44 : 8);
     const s = svg(document.getElementById("view-shrink"), W, H, "Shrinking occupations by number of good exits");
+    const pat = el("pattern", { id: "fd-hatch", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("defs", {}, s));
+    el("rect", { width: 5, height: 5, fill: "#cfd6db" }, pat);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#4b5963", "stroke-width": 2 }, pat);
     // headline + legend
     let lx = l;
     text(s, l - 8, 20, "good exits per job", { class: "fd-legend-text", "text-anchor": "end" });
@@ -387,44 +445,42 @@
       text(s, lx + 16, 20, b.label, { class: "fd-legend-text" });
       lx += b.label.length * 6.5 + 34;
     });
+    const anySel = selected.length > 0;
     rows.forEach((row, i) => {
       const y = t + i * rowH;
       const code = row.g.code;
       const sel = selected.includes(code);
+      // comparing: other fields fade back instead of outlining the compared ones in colour
+      const dim = anySel && !sel ? 0.3 : 1;
       const hit = el("rect", { x: 0, y, width: W, height: rowH, class: "fd-row-hit", tabindex: 0, role: "button", "aria-pressed": sel, "aria-label": `${sel ? "Remove" : "Add"} ${row.g.name}` }, s);
-      hit.addEventListener("click", () => toggle(code));
+      pickable(hit, code);
       hit.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(code); } });
       if (sel) el("circle", { cx: 7, cy: y + rowH / 2, r: 4.5, fill: hueOf(code) }, s);
-      const lab = text(s, l - 8, y + rowH / 2 + 4, row.g.name, { class: `fd-row-label${sel ? " selected" : ""}`, "text-anchor": "end", "pointer-events": "none" });
+      const lab = text(s, l - 8, y + rowH / 2 + 4, row.g.name, { class: `fd-row-label${sel ? " selected" : ""}`, "text-anchor": "end", "pointer-events": "none", opacity: anySel && !sel ? 0.55 : 1 });
       if (sel) lab.setAttribute("fill", hueOf(code));
       let x0 = l;
       EXIT_BANDS.forEach((b) => {
         const items = row.occ.filter((d) => d.exits >= b.lo && d.exits <= b.hi);
         if (!items.length) return;
         const bw = x(items.length);
-        const rect = el("rect", { x: x0, y: y + 2, width: Math.max(1, bw - 1), height: rowH - 4, fill: b.fill, class: "fd-cell" }, s);
-        const names = items.slice(0, 4).map((d) => `• ${d.title}: ${blsPct(d.growth)}, ${d.exits} exit${d.exits === 1 ? "" : "s"}`);
-        const ex = items.find((d) => d.example);
+        const rect = el("rect", { x: x0, y: y + 2, width: Math.max(1, bw - 1), height: rowH - 4, fill: b.fill, opacity: dim, class: "fd-cell" }, s);
+        // one tooltip per field, the same on every segment
         rect.setAttribute("data-tip", [
-          `${row.g.name} · ${b.lo === 0 ? "no good exit" : `${b.label} good exits each`}`,
-          `Shrinking jobs in this group\t${items.length} of ${row.occ.length}`,
-          "Fastest-shrinking:",
-          ...names,
-          ...(items.length > 4 ? [`… and ${items.length - 4} more`] : []),
-          ...(ex ? [`e.g. ${ex.title} → ${ex.example.title}: ${nSkills(ex.example.skills)}, ${signed(ex.example.pay_change)} pay, jobs ${blsPct(ex.example.growth)}`] : []),
-          CLICK(code),
+          row.g.name,
+          `Total shrinking jobs in this category\t${row.occ.length}`,
+          ...EXIT_BANDS.map((bb) => [bb, row.occ.filter((d) => d.exits >= bb.lo && d.exits <= bb.hi).length])
+            .filter(([, n]) => n)
+            .map(([bb, n]) => `Shrinking jobs with ${bb.lo === 0 ? "no good exit" : `${bb.label} good exits each`}\t${n} of ${row.occ.length}`),
         ].join("\n"));
-        rect.addEventListener("click", () => toggle(code));
+        pickable(rect, code);
         x0 += bw;
       });
-      text(s, x0 + 5, y + rowH / 2 + 4, String(row.occ.length), { class: "fd-val", "pointer-events": "none" });
-      if (sel) el("rect", { x: l - 1, y: y + 1, width: x0 - l + 2, height: rowH - 2, fill: "none", stroke: hueOf(code), "stroke-width": 2, "pointer-events": "none" }, s);
+      text(s, x0 + 5, y + rowH / 2 + 4, String(row.occ.length), { class: "fd-val", "pointer-events": "none", opacity: anySel && !sel ? 0.55 : 1 });
     });
-    // no field picked: point at the orange slivers; a field picked: look up one of its shrinking jobs
+    // no field picked: point at the hatched slivers; a field picked: look up one of its shrinking jobs
     if (k === "all") {
       const y = t + rows.length * rowH + 22;
-      text(s, 0, y, `Only ${noExit.length} have no good exit (orange), e.g.`, { class: "fd-note", fill: "#b85f24" });
-      text(s, 0, y + 17, noExit.slice(0, 3).map((d) => d.title.replace(/ and Simultaneous Captioners| Service/, "")).join(", ") + ` and ${noExit.length - 3} more`, { class: "fd-legend-text" });
+      text(s, 0, y, `${noExit.length} have no good exit (hatched)`, { class: "fd-note", fill: "#3d4c56" });
     }
     renderJobLookup(k);
   }
@@ -488,18 +544,22 @@
     renderPay();
     renderWaysOut();
     renderShrinking();
+    markPickable();
   }
 
   // Step 1 calls this with the field of the user's job (null once the job is cleared). That field
-  // is added to the comparison and the previous one taken out; fields picked here by hand stay.
+  // is added to the comparison and the previous one taken out; fields picked here by hand stay, and
+  // if they already fill the comparison the job's field is not added.
   let jobField = null;
+  let jobCode = null;
   window.findingsSetJobField = (code) => {
-    if (code === jobField) return;
+    if (code === jobCode) return;
+    jobCode = code;
     if (jobField) selected = selected.filter((c) => c !== jobField);
-    jobField = code;
-    if (code && !selected.includes(code)) {
-      if (selected.length >= MAX_SEL) selected.shift();
+    jobField = null;
+    if (code && !selected.includes(code) && !full()) {
       selected.push(code);
+      jobField = code;
     }
     if (D) { selected = selected.filter((c) => D.groups.some((g) => g.code === c)); render(); }
   };

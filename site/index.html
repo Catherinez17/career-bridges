@@ -6,8 +6,8 @@
   <meta name="description" content="Career Bridges compares direct and one-bridge career transition routes using O*NET skills and BLS employment projections.">
   <title>Career Bridges</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=66">
-  <link rel="stylesheet" href="findings.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=75">
+  <link rel="stylesheet" href="findings.css?v=15">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to visualization</a>
@@ -51,27 +51,27 @@
       </div>
     <div class="fd-grid">
       <section class="fd-view" aria-labelledby="view-ways-title">
-        <p class="fd-eyebrow">V1 · How many ways out do I have? <span class="info" tabindex="0" role="note" aria-label="Each dot is one occupation (905 in all). Could move to: 3 or fewer skills to raise. Dot colour: the job's own median pay, in thirds of all jobs." data-tip="Each dot is one occupation (905 in all)&#10;Could move to: 3 or fewer skills to raise&#10;Dot colour: the job's own median pay, in thirds of all jobs">i</span></p>
+        <p class="fd-eyebrow">V1 · How many ways out do I have? <span class="info" tabindex="0" role="note" aria-label="Each dot is one occupation (905 in all). Could move to: 3 or fewer skills to raise. Dot colour: the job's own median pay, in thirds of all jobs. Jobs paying over $80k have the most doors (median 489) but the fewest worth it (43)." data-tip="Each dot is one occupation (905 in all)&#10;Could move to: 3 or fewer skills to raise&#10;Dot colour: the job's own median pay, in thirds of all jobs&#10;Jobs paying over $80k: most doors (489), fewest worth it (43)">i</span></p>
         <h2 id="view-ways-title"></h2>
-        <p class="fd-def"><b>Worth it</b> = BLS projects the job to grow, and it pays at least as much</p>
+        <p class="fd-def"><b>Worth it</b> = growing, no pay cut</p>
         <div id="view-ways" class="fd-chart"></div>
       </section>
       <section class="fd-view" aria-labelledby="view-fields-title">
-        <p class="fd-eyebrow">V2 · Which fields are hard to get into, and to leave? <span class="info" tabindex="0" role="note" aria-label="Get into: avg skills to raise, from every other job. Leave: avg skills to raise, to every other job. Colour: BLS's 5 broad occupation groups." data-tip="Get into: avg skills to raise, from every other job&#10;Leave: avg skills to raise, to every other job&#10;Colour: BLS's 5 broad occupation groups">i</span></p>
+        <p class="fd-eyebrow">V2 · Which fields are hard to get into, and to leave? <span class="info" tabindex="0" role="note" aria-label="Get into: avg skills to raise, from every other job. Leave: avg skills to raise, to every other job. Colour: BLS's 5 broad occupation groups. Skills to raise: O*NET skills whose required level rises by 1 or more." data-tip="Get into: avg skills to raise, from every other job&#10;Leave: avg skills to raise, to every other job&#10;Colour: BLS's 5 broad occupation groups&#10;Skills to raise: O*NET skills whose required level rises by 1+">i</span></p>
         <h2 id="view-fields-title"></h2>
-        <p class="fd-def"><b>Field</b> = one of 22 SOC major occupation groups · <b>skills to raise</b> = O*NET skills whose required level rises by 1+</p>
+        <p class="fd-def"><b>Field</b> = one of 22 occupation groups</p>
         <div id="view-fields" class="fd-chart"></div>
       </section>
       <section class="fd-view" aria-labelledby="view-pay-title">
-        <p class="fd-eyebrow">V3 · Does a harder move pay more? <span class="info" tabindex="0" role="note" aria-label="25,318 related moves have wage data for both jobs. Number under each skill count: moves in that group." data-tip="25,318 related moves have wage data for both jobs&#10;Number under each skill count: moves in that group">i</span></p>
+        <p class="fd-eyebrow">V3 · Does a harder move pay more? <span class="info" tabindex="0" role="note" aria-label="25,318 related moves have wage data for both jobs. Each point: of the related moves needing that many skills, the share whose new job pays more. It is not the chance that learning more skills gets you a raise. Seen the other way, related jobs that pay more need a median of 2 skills, against 1 for those that don't. Numbers under each skill count: moves in that group, for all jobs and for each compared field. A compared field's point is hollow with 10 to 49 moves; below 10 its count is faded and no point is drawn. The 1,092 moves needing 12+ skills are mostly career ladders, such as Waiters to Chefs and Head Cooks." data-tip="25,318 related moves have wage data for both jobs&#10;Each point: of the related moves needing that many skills, the share that pay more&#10;Median skills to raise: 2 for related jobs that pay more, 1 for the rest&#10;Numbers under each skill count: moves (all jobs, then each compared field)&#10;Compared field: faded number = under 10 moves, not drawn · hollow point = 10–49&#10;The 1,092 moves needing 12+ skills are mostly career ladders, e.g. Waiters → Chefs and Head Cooks">i</span></p>
         <h2 id="view-pay-title"></h2>
-        <p class="fd-def"><b>Related</b> = O*NET lists the two jobs as related occupations · <b>pays more</b> = higher BLS 2025 median wage</p>
+        <p class="fd-def"><b>Related</b> = O*NET related occupations · <b>pays more</b> = higher median wage</p>
         <div id="view-pay" class="fd-chart"></div>
       </section>
       <section class="fd-view" aria-labelledby="view-shrink-title">
-        <p class="fd-eyebrow">V4 · Is there a way out of a shrinking job? <span class="info" tabindex="0" role="note" aria-label="Each bar: one field's shrinking jobs, split by number of good exits. Hover a segment for the jobs and an example exit." data-tip="Each bar: one field's shrinking jobs, split by number of good exits&#10;Hover a segment for the jobs and an example exit">i</span></p>
+        <p class="fd-eyebrow">V4 · Is there a way out of a shrinking job? <span class="info" tabindex="0" role="note" aria-label="Each bar: one field's shrinking jobs, split by number of good exits. Hover a segment for its count." data-tip="Each bar: one field's shrinking jobs, split by number of good exits&#10;Hover a segment for its count">i</span></p>
         <h2 id="view-shrink-title"></h2>
-        <p class="fd-def"><b>Shrinking</b> = BLS projects fewer jobs in 2035 than in 2025 · <b>good exit</b> = 3 or fewer skills to raise, to a growing job, no pay cut</p>
+        <p class="fd-def"><b>Shrinking</b> = fewer jobs by 2035 · <b>good exit</b> = ≤3 skills, growing, no pay cut</p>
         <div id="view-shrink" class="fd-chart"></div>
       </section>
     </div>
@@ -162,17 +162,18 @@
         <div>
           <p class="eyebrow">STEP 2</p>
           <h2 id="comparison-title">Loading the comparison…</h2>
+          <p class="intro-line">Compare your picks, then click one to plan the move.</p>
         </div>
       </div>
       <div id="comparison-table" class="comparison-wrap" aria-live="polite"></div>
       <div class="learn-block">
         <h3>How big is each skill gap? <span class="info" tabindex="0" role="note" aria-label="Each cell is the level your job uses subtracted from the level the career needs, on O*NET's 0 to 7 scale. Only rises of a full level or more are shown. Hover a cell for both levels." data-tip="Cell = level the career needs − level your job uses&#10;O*NET 0–7 scale&#10;Only rises of 1+ level are coloured">i</span></h3>
-        <p class="sens-explain">Each cell is how many levels you would need to raise that skill for that career; darker = bigger gap. Rows are sorted by the biggest gap. Click a column to select that career.</p>
+        <p class="sens-explain">Levels to raise per skill; darker = bigger gap. Click a column to select it.</p>
         <div id="learn-chart" class="learn-chart"></div>
       </div>
       <div id="sensitivity-block" class="sensitivity-block" hidden>
         <h3>Does the order depend on what you care about? <span class="info" tabindex="0" role="note" aria-label="No weights. Each measure is ranked on its own, among your picks only. Hover a line for the values; click to select that career." data-tip="No weights: each measure ranked on its own&#10;Ranks are among your picks only&#10;Job openings include new jobs from growth">i</span></h3>
-        <p class="sens-explain">Each line follows one career across three rankings (#1 = best, at the top). Where lines cross, no career is best on everything, so the order depends on what you care about most.</p>
+        <p class="sens-explain">One line per career, #1 at the top. Where lines cross, no career wins on everything.</p>
         <div id="sensitivity-chart" class="chart sensitivity-chart"></div>
         <p id="sensitivity-note" class="sens-explain"></p>
       </div>
@@ -225,7 +226,7 @@
     <details class="method-note">
       <summary>How the model works</summary>
       <p>For each skill, the directed gap is <code>max(0, next − current)</code> on the normalized O*NET level scale. A skill counts as one to raise when its required level rises by at least one level on O*NET's 0–7 scale. A stepping-stone (bridge) job is proposed only when O*NET lists it as related to both your current job and the target, and adds no more than 25% extra learning compared with going directly. Big steps are shown and described, not hidden: the route view says how much of the needed learning happens before and after the stepping-stone job. The split percentages and "extra learning" add up level increases across skills, as if every level of every skill took the same effort; read them as indicative, not as hours or courses. The number of skills to learn never changes with the route; a stepping-stone can only spread the learning out (and usually adds some). The only limit you set is your salary floor, and it marks routes instead of removing them. Entry education, related experience, and on-the-job training are the typical BLS path, not requirements, and they do not capture field of study or licensing.</p>
-      <p>Not modeled: location, licensing, field of study, benefits, schedule, remote work, interests and individual experience. Entry education, experience and training are shown in the views, not used as limits.</p>
+      <p>Not modeled: location, licensing, field of study, benefits, schedule, remote work, interests and individual experience. Entry education, experience and training are shown in the views, not used as limits. One exception in Step 3: a stepping-stone job that asks for 5+ years of related work experience (BLS) when the goal asks for none is harder to get into than the goal, so it is listed last and never picked by default.</p>
       <p>Step 0 scores every directed move between the 910 occupations with complete skill profiles (827,190 moves) the same way. Fields are the 22 SOC major groups; pay is the BLS 2025 median wage and growth the BLS 2025–35 projection. Occupation-level profiles describe typical jobs, not individual workers. Computed by <code>analysis/findings_dashboard.py</code>.</p>
       <div class="download-links">
         <a href="#overview" data-go="overview"><strong>Step 0: patterns across all 827,190 career moves →</strong></a>
@@ -237,9 +238,9 @@
     <p class="credit">Data: <a href="https://www.onetcenter.org/database.html">O*NET 31.0</a> skill levels and Related Occupations (USDOL/ETA, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; O*NET® is a trademark of USDOL/ETA) and <a href="https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm">BLS 2025–35 projections</a> (median wages, employment growth), modified by this project and not endorsed by USDOL/ETA or BLS.</p>
   </footer>
 
-  <script src="tooltip.js?v=2"></script>
+  <script src="tooltip.js?v=3"></script>
 
-  <script src="findings.js?v=45"></script>
-  <script src="app.js?v=73"></script>
+  <script src="findings.js?v=53"></script>
+  <script src="app.js?v=81"></script>
 </body>
 </html>

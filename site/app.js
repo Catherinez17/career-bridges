@@ -64,6 +64,8 @@ const TRAINING_TEXT = {
   "Internship/residency": "Internship or residency",
 };
 const fmtEducation = (occupation) => isNumber(occupation.education_rank) ? EDUCATION_SCALE[occupation.education_rank] : (occupation.typical_education || "Data not provided");
+// BLS related work experience as an order, so a stepping-stone can be compared with the target.
+const EXPERIENCE_RANK = { "None": 0, "Less than 5 years": 1, "5 years or more": 2 };
 const fmtExperience = (value) => value ? (EXPERIENCE_TEXT[value] || value) : "Data not provided";
 const fmtTraining = (value) => value ? (TRAINING_TEXT[value] || value) : "Data not provided";
 
@@ -304,6 +306,13 @@ function renderSuggestions() {
     if (detail) button.dataset.tip = detail;
     const text = htmlEl("span");
     text.append(htmlEl("strong", "", occupation.title), htmlEl("small", "", `${reason} · ${fmtSkillCount(stepGap(state.current, id).skillsToRaise)}`));
+    // pay against the user's salary, so a 0-skill card that means a pay cut says so
+    const wage = occupation.median_annual_wage_2025;
+    if (isNumber(wage) && isNumber(state.currentSalary) && state.currentSalary > 0) {
+      const change = (wage - state.currentSalary) / state.currentSalary;
+      const below = isNumber(state.minSalary) && wage < state.minSalary;
+      text.append(htmlEl("small", "card-pay", `Pay ${fmtWageChange(change)} vs. yours${below ? " · ↓ below your minimum" : ""}`));
+    }
     button.append(text, htmlEl("span", "result-action", "Add"));
     button.addEventListener("click", () => {
       if (state.targets.length >= 5) {
@@ -440,6 +449,18 @@ function allRoutes(targetId) {
   return result;
 }
 
+// A stepping-stone that asks for clearly more related work experience than the target (5+ years where the
+// target asks for none) is harder to get into than the goal, so it is not a realistic step on the way.
+// A one-tier difference is left alone: across sampled routes it is usually a realistic step (e.g. a
+// repairer job on the way to Electricians). Compared with the goal only. Such a stepping-stone stays
+// listed (experience is shown, not used as a limit), just last and never suggested by default.
+function needsMoreExperience(route) {
+  if (!route.bridgeId) return false;
+  const stone = EXPERIENCE_RANK[OCC.get(route.bridgeId).related_work_experience];
+  const goal = EXPERIENCE_RANK[OCC.get(route.targetId ?? state.selectedTarget)?.related_work_experience];
+  return isNumber(stone) && isNumber(goal) && stone - goal >= 2;
+}
+
 function bestRoute(targetId) {
   return [...allRoutes(targetId)].sort(routeSort)[0];
 }
@@ -541,7 +562,7 @@ function renderFindingsHooks() {
 function usefulBridge(targetId) {
   const routes = allRoutes(targetId);
   if (!routes[0].skillsNeeded) return null; // nothing to learn: no reason for a detour
-  return routes.slice(1).find((r) => bridgeAcceptable(r) && helpsEarly(r)) || null;
+  return routes.slice(1).find((r) => bridgeAcceptable(r) && helpsEarly(r) && !needsMoreExperience(r)) || null;
 }
 
 function belowFloor(occupation) {
@@ -873,29 +894,40 @@ function renderLearnChart(rows) {
     sw.style.background = bin.fill;
     legend.append(sw);
   });
-  legend.append(htmlEl("span", "heat-legend-note", `Blank = no rise of a full level. All ${skills.length} skills any of these careers needs raised are shown.`));
+  legend.append(htmlEl("span", "heat-legend-note", "Blank = under one level."));
   container.append(legend);
 }
 
 // ---------- Does the order depend on what you care about? No weights: each career's rank among the
 // picks on each measure separately, one line per career. Crossing lines = the order depends on priorities.
-// To keep five crossing lines readable, only the selected career is drawn strongly (amber, with its rank and
-// value at every column); the others are thin grey context lines named at both ends. Hover any line to bring
-// it forward.
+// Each career has its own colour and is named at both ends, and every point carries its value, so a line
+// can be followed through the middle column. Equal values share a rank, shown as "=2".
+// The selected career is drawn thicker, its nodes ringed and its name boxed in the selection amber used
+// across the page, and the other lines fade back.
 const RANK_MEASURES = [
   { label: "Fewer new skills", value: (id) => allRoutes(id)[0].skillsNeeded, lowFirst: true, fmt: (v) => fmtSkillCount(v), short: (v) => `${v} skill${v === 1 ? "" : "s"}` },
   { label: "Higher pay", value: (id) => OCC.get(id).median_annual_wage_2025, fmt: (v) => fmtMoney(v), short: (v) => fmtMoney(v) },
   // BLS openings = new jobs from growth + replacements, so growth is already inside this measure.
   { label: "More job openings", value: (id) => OCC.get(id).annual_openings_2025_35_thousands, fmt: (v) => `${Math.round(v * 1000).toLocaleString("en-US")} / year`, short: (v) => `${Math.round(v * 1000).toLocaleString("en-US")}/yr` },
 ];
+// One colour per career in this chart (dashboard tokens; amber stays reserved for "selected" elsewhere).
+const BUMP_COLORS = ["#2a6f97", "#23877b", "#6f5b8f", "#a94f66", "#172733"];
 
 function rankableTargets() {
   return state.targets.filter((id) => RANK_MEASURES.every((m) => isNumber(m.value(id))));
 }
 
+// slot = row on the chart (1..n, ties ordered by name); rank = shared rank for equal values.
 function measureRanks(measure, ids) {
-  const sorted = [...ids].sort((a, b) => (measure.lowFirst ? measure.value(a) - measure.value(b) : measure.value(b) - measure.value(a)) || a.localeCompare(b));
-  return new Map(sorted.map((id, i) => [id, i + 1]));
+  const better = (a, b) => (measure.lowFirst ? measure.value(a) - measure.value(b) : measure.value(b) - measure.value(a));
+  const sorted = [...ids].sort((a, b) => better(a, b) || a.localeCompare(b));
+  const out = new Map();
+  sorted.forEach((id, i) => {
+    const rank = 1 + sorted.filter((o) => better(o, id) < 0).length;
+    const tied = sorted.filter((o) => o !== id && better(o, id) === 0).length > 0;
+    out.set(id, { slot: i + 1, rank, tied });
+  });
+  return out;
 }
 
 function renderSensitivity() {
@@ -905,57 +937,57 @@ function renderSensitivity() {
   block.hidden = ids.length < 2;
   if (block.hidden) { container.innerHTML = ""; return; }
   const ranks = RANK_MEASURES.map((m) => measureRanks(m, ids));
-  const rowGap = 46;
+  const rowGap = 56;
   const top = 50;
-  const height = top + (ids.length - 1) * rowGap + 40;
+  const height = top + (ids.length - 1) * rowGap + 44;
   const { svg, width } = createChartSvg(container, "Rank of each career on each measure, one line per career", height, 300);
   const narrow = width < 640;
   const letter = (id) => String.fromCharCode(65 + ids.indexOf(id));
+  const color = (id) => BUMP_COLORS[ids.indexOf(id) % BUMP_COLORS.length];
+  const rankText = (info) => `${info.tied ? "=" : "#"}${info.rank}`;
   const left = narrow ? 44 : Math.min(340, width * 0.25);
   const right = narrow ? 44 : Math.min(340, width * 0.25);
   const x = (i) => linear(i, 0, RANK_MEASURES.length - 1, left, width - right);
-  const y = (rank) => top + (rank - 1) * rowGap;
-  // Rank guides: #1 at the top (best) to #n at the bottom, labelled once between the first two columns.
-  for (let rank = 1; rank <= ids.length; rank += 1) {
-    svg.append(svgEl("line", { x1: x(0), x2: x(RANK_MEASURES.length - 1), y1: y(rank), y2: y(rank), class: "grid-line" }));
+  const y = (slot) => top + (slot - 1) * rowGap;
+  const last = RANK_MEASURES.length - 1;
+  for (let slot = 1; slot <= ids.length; slot += 1) {
+    svg.append(svgEl("line", { x1: x(0), x2: x(RANK_MEASURES.length - 1), y1: y(slot), y2: y(slot), class: "grid-line" }));
   }
   RANK_MEASURES.forEach((m, i) => {
     svg.append(svgEl("line", { x1: x(i), x2: x(i), y1: top - 12, y2: y(ids.length) + 12, class: "bump-axis" }));
     svg.append(svgEl("text", { x: x(i), y: 16, "text-anchor": "middle", class: "bump-head" }, m.label));
-    svg.append(svgEl("text", { x: x(i), y: 31, "text-anchor": "middle", class: "bump-sub" }, "#1 = best"));
   });
   const maxChars = Math.max(12, Math.floor((left - 40) / 6.6));
   const fit = (text) => (text.length > maxChars ? `${text.slice(0, maxChars - 1)}…` : text);
-  const last = RANK_MEASURES.length - 1;
-  // Context lines first, the selected career last so it is drawn on top.
+  // Other careers first, the selected career last so it is drawn on top.
   [...ids].sort((a, b) => (a === state.selectedTarget) - (b === state.selectedTarget)).forEach((id) => {
     const selected = id === state.selectedTarget;
-    const points = RANK_MEASURES.map((_, i) => `${x(i)},${y(ranks[i].get(id))}`).join(" ");
-    const g = svgEl("g", { class: `bump-line ${selected ? "selected" : ""}`, tabindex: 0, role: "button" });
+    const col = color(id);
+    const points = RANK_MEASURES.map((_, i) => `${x(i)},${y(ranks[i].get(id).slot)}`).join(" ");
+    const g = svgEl("g", { class: `bump-line ${selected ? "selected" : ""}`, tabindex: 0, role: "button", style: `--bump:${col}` });
     g.append(svgEl("polyline", { points, fill: "none", class: "bump-hit" }));
     g.append(svgEl("polyline", { points, fill: "none", class: "bump-path" }));
     RANK_MEASURES.forEach((m, i) => {
-      const r = ranks[i].get(id);
-      g.append(svgEl("circle", { cx: x(i), cy: y(r), r: selected ? 12 : 5, class: "bump-node" }));
-      if (selected) {
-        g.append(svgEl("text", { x: x(i), y: y(r) + 4, "text-anchor": "middle", class: "bump-rank" }, `#${r}`));
-        g.append(svgEl("text", { x: x(i), y: y(r) + 27, "text-anchor": "middle", class: "bump-value" }, m.short(m.value(id))));
-      } else if (narrow) {
-        g.append(svgEl("text", { x: x(i), y: y(r) - 8, "text-anchor": "middle", class: "bump-letter" }, letter(id)));
-      }
+      const info = ranks[i].get(id);
+      const cy = y(info.slot);
+      if (selected) g.append(svgEl("circle", { cx: x(i), cy, r: 17, class: "bump-ring" }));
+      g.append(svgEl("circle", { cx: x(i), cy, r: selected ? 13 : 11, class: "bump-node" }));
+      g.append(svgEl("text", { x: x(i), y: cy + 4, "text-anchor": "middle", class: "bump-rank" }, rankText(info)));
+      if (narrow) g.append(svgEl("text", { x: x(i), y: cy - 16, "text-anchor": "middle", class: "bump-letter" }, letter(id)));
+      g.append(svgEl("text", { x: x(i), y: cy + (selected ? 28 : 26), "text-anchor": "middle", class: "bump-value" }, m.short(m.value(id))));
     });
     if (!narrow) {
-      const name = `${selected ? "▸ " : ""}${fit(shortTitle(OCC.get(id).title))}`;
-      [[x(0) - 26, y(ranks[0].get(id)), "end"], [x(last) + 26, y(ranks[last].get(id)), "start"]].forEach(([lx, ly, anchor]) => {
+      const name = fit(shortTitle(OCC.get(id).title));
+      [[x(0) - 26, y(ranks[0].get(id).slot), "end"], [x(last) + 26, y(ranks[last].get(id).slot), "start"]].forEach(([lx, ly, anchor]) => {
         if (selected) {
-          const w = name.length * 7.2 + 14;
-          g.append(svgEl("rect", { x: anchor === "end" ? lx - w + 6 : lx - 8, y: ly - 12, width: w, height: 24, class: "bump-label-bg" }));
+          const w = name.length * 7.4 + 16;
+          g.append(svgEl("rect", { x: anchor === "end" ? lx - w + 8 : lx - 8, y: ly - 12, width: w, height: 24, rx: 3, class: "bump-label-bg" }));
         }
         g.append(svgEl("text", { x: lx, y: ly + 4, "text-anchor": anchor, class: "bump-label" }, name));
       });
     }
     const growth = OCC.get(id).employment_change_percent_2025_35;
-    g.setAttribute("data-tip", [OCC.get(id).title, ...RANK_MEASURES.map((m, i) => `${m.label}\t#${ranks[i].get(id)} · ${m.fmt(m.value(id))}`), ...(isNumber(growth) ? [`Job growth\t${fmtBlsPercent(growth)} by 2035`] : [])].join("\n"));
+    g.setAttribute("data-tip", [OCC.get(id).title, ...RANK_MEASURES.map((m, i) => { const r = ranks[i].get(id); return `${m.label}\t#${r.rank}${r.tied ? " (tie)" : ""} · ${m.fmt(m.value(id))}`; }), ...(isNumber(growth) ? [`Job growth\t${fmtBlsPercent(growth)} by 2035`] : [])].join("\n"));
     g.addEventListener("click", () => selectTarget(id));
     g.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectTarget(id); } });
     svg.append(g);
@@ -966,7 +998,10 @@ function renderSensitivity() {
       const li = htmlEl("li", id === state.selectedTarget ? "selected" : "");
       const button = htmlEl("button", "", "");
       button.type = "button";
-      button.append(htmlEl("span", "bump-key-letter", letter(id)), document.createTextNode(OCC.get(id).title));
+      const badge = htmlEl("span", "bump-key-letter", letter(id));
+      badge.style.borderColor = color(id);
+      badge.style.color = color(id);
+      button.append(badge, document.createTextNode(OCC.get(id).title));
       button.addEventListener("click", () => selectTarget(id));
       li.append(button);
       key.append(li);
@@ -1113,8 +1148,18 @@ function renderSkillLadder() {
     g.dataset.skill = row.skill.skill_id;
     ladderGroups.push(g);
     const explain = () => { renderSkillExplain(row, occs); markExplained(ladderGroups, row.skill.skill_id); };
+    // Hover previews a skill in the panel above; a click pins it (click again to unpin).
+    const pin = () => {
+      ladderPin = ladderPin === pinKey(row) ? null : pinKey(row);
+      markPinned(ladderGroups);
+      explain();
+    };
     g.addEventListener("pointerenter", explain);
     g.addEventListener("focus", explain);
+    g.addEventListener("click", pin);
+    g.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pin(); } });
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", `${row.skill.skill_name}: show its levels above (click to keep it shown)`);
     g.append(svgEl("rect", { x: 0, y: cy - rowH / 2 - (narrow ? 8 : 0), width, height: rowH, class: "ladder-hit" }));
     const coverText = hasStone ? (row.coverage === null ? "only the stepping-stone needs this" : `covers ${fmtShare(row.coverage)}`) : "";
     const name = `${row.skill.skill_name}${row.lowPrecision ? " †" : ""}`;
@@ -1144,14 +1189,30 @@ function renderSkillLadder() {
     svg.append(g);
   });
 
-  // By default, explain the biggest jump.
-  const first = [...major].sort((a, b) => b.needed - a.needed)[0] || shown[0];
-  renderSkillExplain(first, occs);
-  markExplained(ladderGroups, first.skill.skill_id);
+  // The pinned skill if it is still in the chart, else the biggest jump. Leaving the chart returns to it.
+  const pinned = shown.find((d) => pinKey(d) === ladderPin);
+  if (!pinned) ladderPin = null;
+  const first = pinned || [...major].sort((a, b) => b.needed - a.needed)[0] || shown[0];
+  const rest = () => { renderSkillExplain(first, occs); markExplained(ladderGroups, first.skill.skill_id); };
+  const restPinned = () => {
+    const row = shown.find((d) => pinKey(d) === ladderPin) || [...major].sort((a, b) => b.needed - a.needed)[0] || shown[0];
+    renderSkillExplain(row, occs);
+    markExplained(ladderGroups, row.skill.skill_id);
+  };
+  svg.addEventListener("pointerleave", restPinned);
+  markPinned(ladderGroups);
+  rest();
   const detail = $("#ladder-detail");
   const dagger = shown.some((d) => d.lowPrecision);
   $("#ladder-dagger").hidden = !dagger;
   detail.textContent = "";
+}
+
+// Pinned skill in the Step 3 skill chart, per target so it resets when the goal changes.
+let ladderPin = null;
+const pinKey = (row) => `${state.selectedTarget}|${row.skill.skill_id}`;
+function markPinned(groups) {
+  groups.forEach((g) => g.classList.toggle("pinned", `${state.selectedTarget}|${g.dataset.skill}` === ladderPin));
 }
 
 function markExplained(groups, skillId) {
@@ -1352,6 +1413,8 @@ function sortedStones(list) {
   const sort = STONE_SORTS[stoneView.key];
   const asc = stoneAsc();
   return [...list].sort((a, b) => {
+    const hard = needsMoreExperience(a) - needsMoreExperience(b);
+    if (hard) return hard; // stepping-stones harder to enter than the goal always go last
     const va = sort.value(a);
     const vb = sort.value(b);
     if (!isNumber(va) || !isNumber(vb)) return isNumber(va) ? -1 : isNumber(vb) ? 1 : 0;
@@ -1364,7 +1427,7 @@ function drawnBridge() {
   const routes = allRoutes(state.selectedTarget);
   const picked = routes.slice(1).find((d) => d.key === state.selectedRoute);
   if (picked) return picked;
-  const acceptable = routes.slice(1).filter((r) => bridgeAcceptable(r) && helpsEarly(r));
+  const acceptable = routes.slice(1).filter((r) => bridgeAcceptable(r) && helpsEarly(r) && !needsMoreExperience(r));
   return routes[0].skillsNeeded && acceptable.length ? sortedStones(acceptable)[0] : null;
 }
 
@@ -1435,7 +1498,7 @@ function drawRouteLines(container, lines) {
       drawStation(g, xs, ly, "stone");
       drawStation(g, xEnd, ly, "end");
     }
-    g.setAttribute("data-tip", isDirect ? `Go directly: ${route.skillsNeeded} new skills in one move. Click to see them.` : `Via ${OCC.get(route.bridgeId).title}\n${splitVerdict(route).text}. Click to see the skills.`);
+    g.setAttribute("data-tip", isDirect ? `Go directly: ${route.skillsNeeded} new skills in one move` : `Via ${OCC.get(route.bridgeId).title}\n${splitVerdict(route).text}`);
     g.addEventListener("click", () => chooseRoute(route.key));
     g.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseRoute(route.key); } });
     svg.append(g);
@@ -1572,6 +1635,7 @@ function renderStoneTable() {
     button.type = "button";
     const label = htmlEl("span", "career-name");
     label.append(htmlEl("small", "route-first", isDirect ? "Go straight to" : "First work as"), document.createTextNode(isDirect ? OCC.get(state.selectedTarget).title : occ.title));
+
     button.append(label);
     button.addEventListener("click", (event) => { event.stopPropagation(); chooseRoute(route.key); });
     name.append(button);
@@ -1595,6 +1659,10 @@ function renderStoneTable() {
       const wageChange = isNumber(occ.median_annual_wage_2025) && isNumber(state.currentSalary) && state.currentSalary > 0 ? (occ.median_annual_wage_2025 - state.currentSalary) / state.currentSalary : null;
       payContent = payCell({ occ, wageChange }, maxPay);
       entryContent = educationCell(occ);
+      if (needsMoreExperience(route)) {
+        const goal = OCC.get(state.selectedTarget);
+        entryContent.dataset.tip = `Related experience\n${shortTitle(occ.title)}\t${fmtExperience(occ.related_work_experience)}\n${shortTitle(goal.title)}\t${fmtExperience(goal.related_work_experience)}\nAsks for much more than your goal, so listed last`;
+      }
     }
     tr.append(name);
     const labels = ["How the learning splits", "Extra learning", "Stepping-stone pay", "Biggest jump", "Education & experience"];
@@ -1646,7 +1714,7 @@ function renderStoneTable() {
 // One page, three steps. The step and the user's choices live in the URL hash, so the back button,
 // refresh and shared links all work, e.g. #route?cur=15-1232.00&t=15-1211.00,15-1252.00&sel=15-1211.00&sal=62000&min=55000
 
-// Step 0 (the big picture, drawn by findings.js) is optional: the page opens on Step 1.
+// Step 0 (the big picture, drawn by findings.js) is optional, but the page opens on it.
 const STEPS = ["overview", "setup", "compare", "route"];
 let currentStep = "overview";
 
