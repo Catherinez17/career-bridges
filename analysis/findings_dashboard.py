@@ -124,6 +124,16 @@ def main() -> None:
     m = len(codes) - 1
     occ_avg = {c: (round(enter_sum[c] / m, 1), round(leave_sum[c] / m, 1)) for c in codes}
 
+    def quartiles(values):
+        # lower quartile, median, upper quartile (the middle half of a field's occupations)
+        v = sorted(values)
+        q = lambda f: v[min(len(v) - 1, int(f * (len(v) - 1) + 0.5))]  # noqa: E731
+        return [q(0.25), q(0.5), q(0.75)]
+
+    def field_spread(g):
+        mine = [c for c in codes if group_of[c] == g]
+        return {"enter_q": quartiles([occ_avg[c][0] for c in mine]), "leave_q": quartiles([occ_avg[c][1] for c in mine])}
+
     def field_extremes(g):
         mine = [c for c in codes if group_of[c] == g]
         pick = lambda i, f: f(mine, key=lambda c: (occ_avg[c][i], c))  # noqa: E731
@@ -133,7 +143,7 @@ def main() -> None:
 
     out = {
         "totals": {"occupations": len(codes), "moves": len(codes) * (len(codes) - 1)},
-        "groups": [{"code": g, "name": SOC_MAJOR_GROUPS[g], "occupations": sum(1 for c in codes if group_of[c] == g)} for g in groups],
+        "groups": [{"code": g, "name": SOC_MAJOR_GROUPS[g], "occupations": sum(1 for c in codes if group_of[c] == g), **field_spread(g)} for g in groups],
         "matrix": [[round(matrix_sum[(a, b)] / matrix_n[(a, b)], 1) if matrix_n[(a, b)] else None for b in groups] for a in groups],
         "by_group": {
             g: {

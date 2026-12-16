@@ -196,11 +196,13 @@
       const cat = catOf(g.code);
       const c = el("path", { d: GROUP_SHAPE[cat.key](px, py, sel ? 7 : 5.5), fill: sel ? hueOf(g.code) : anySel ? FADE : BAND_INK[cat.key], stroke: "#ffffff", "stroke-width": 1.5, class: "fd-cell", "data-cat": cat.key }, s);
       hoverCat(c, catOf(g.code).key);
+      const rng = (q) => `${fmt1(q[0])}–${fmt1(q[2])}`;
       c.setAttribute("data-tip", [
         `${g.name} · ${g.occupations} occupations`,
         `Group\t${cat.name}`,
         `To get into (avg)\t${nSkills(enter[i])} to raise`,
         `To leave (avg)\t${nSkills(leave[i])} to raise`,
+        `Middle half of its jobs\tin ${rng(g.enter_q)} · out ${rng(g.leave_q)}`,
       ].join("\n"));
       pickable(c, g.code);
     });
@@ -334,6 +336,7 @@
     const cut1 = wages[Math.floor(wages.length / 3)], cut2 = wages[Math.floor((2 * wages.length) / 3)];
     const bandOf = (w) => (w < cut1 ? 0 : w < cut2 ? 1 : 2);
     const med = (arr) => { const v = [...arr].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+    const quart = (arr) => { const v = [...arr].sort((a, b) => a - b); const q = (f) => v[Math.min(v.length - 1, Math.round(f * (v.length - 1)))]; return [q(0.25), q(0.75)]; };
     const W = 640, l = 10, r = 14, R = 1.6;
     const w = W - l - r;
     const maxV = Math.max(...O.map((o) => o.reach));
@@ -395,6 +398,10 @@
         const mx = l + x(v);
         const col = g === "all" ? "#172733" : hueOf(g);
         el("line", { x1: mx, x2: mx, y1: cy - spread[ri] + 2, y2: cy + spread[ri] + 4 + mi * 13, stroke: col, "stroke-width": 2 }, s);
+        // invisible, wider hit line: hovering the median gives the middle half of the same jobs
+        const [q1, q3] = quart((g === "all" ? O : O.filter((o) => o.group === g)).map((o) => o[row.key]));
+        el("line", { x1: mx, x2: mx, y1: cy - spread[ri] + 2, y2: cy + spread[ri] + 4 + mi * 13, stroke: "transparent", "stroke-width": 10, "pointer-events": "stroke", tabindex: 0,
+          "data-tip": `${g === "all" ? "Median, all jobs" : `Median, ${groupName(g)}`}: ${v} · middle half ${q1}–${q3}` }, s);
         text(s, mx + 4, cy + spread[ri] + 14 + mi * 13, `${g === "all" ? "median, all jobs" : `median, ${groupName(g)}`}: ${v}`, { "font-size": 10.5, "font-weight": 800, fill: col, stroke: "#ffffff", "stroke-width": 3, "paint-order": "stroke" });
       });
     });

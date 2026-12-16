@@ -515,6 +515,14 @@ function selectTarget(id) {
   renderFindingsHooks();
 }
 
+// Step 2: clicking the selected career again (or pressing Esc) clears the selection.
+function toggleSelected(id) {
+  selectTarget(state.selectedTarget === id ? null : id);
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && currentStep === "compare" && state.selectedTarget && !event.target.closest?.("input, select, textarea")) selectTarget(null);
+});
+
 // Step 0 (the big picture) follows the user's job: once a job is picked, its field is selected in
 // the four views, and Step 1 shows one line on how many ways out that job has, with a link to Step 0.
 // The findings data is loaded by findings.js; this reads the same file for the per-job numbers.
@@ -771,14 +779,14 @@ function renderComparison() {
   const tbody = document.createElement("tbody");
   rows.forEach((row) => {
     const tr = htmlEl("tr", row.id === state.selectedTarget ? "selected" : "");
-    tr.addEventListener("click", () => selectTarget(row.id));
+    tr.addEventListener("click", () => toggleSelected(row.id));
     const nameCell = htmlEl("th", "career-cell");
     nameCell.scope = "row";
     const nameButton = htmlEl("button", "career-button");
     nameButton.type = "button";
     nameButton.setAttribute("aria-pressed", row.id === state.selectedTarget ? "true" : "false");
     nameButton.append(htmlEl("span", "career-name", row.occ.title));
-    nameButton.addEventListener("click", (event) => { event.stopPropagation(); selectTarget(row.id); });
+    nameButton.addEventListener("click", (event) => { event.stopPropagation(); toggleSelected(row.id); });
     // Selecting only highlights; moving on to the details is the explicit button under the step
     // ("Plan your move to … →"). Double-clicking a row is a shortcut to it.
     tr.addEventListener("dblclick", () => openRoute(row.id));
@@ -854,7 +862,7 @@ function renderLearnChart(rows) {
     const n = row.direct.skillsNeeded;
     button.append(htmlEl("span", "heat-career-sub", n ? `${n} skill${n === 1 ? "" : "s"} to raise` : "✓ nothing to raise"));
     button.dataset.tip = row.occ.title;
-    button.addEventListener("click", () => selectTarget(row.id));
+    button.addEventListener("click", () => toggleSelected(row.id));
     th.append(button);
     head.append(th);
   });
@@ -879,7 +887,7 @@ function renderLearnChart(rows) {
       const diff = need - now;
       td.dataset.tip = `${s.name} · ${row.occ.title}\nYour job\t${now.toFixed(1)}\nThis career\t${need.toFixed(1)}\n${diff > 0.05 ? `To raise\t+${diff.toFixed(1)} levels${gap === undefined ? " (under one level, not counted)" : ""}` : "Your job already uses this skill at this level"}`;
       td.setAttribute("aria-label", gap === undefined ? `${row.occ.title}: no rise of a full level` : `${row.occ.title}: raise by ${gap.toFixed(1)} levels`);
-      td.addEventListener("click", () => selectTarget(row.id));
+      td.addEventListener("click", () => toggleSelected(row.id));
       tr.append(td);
     });
     tbody.append(tr);
@@ -988,8 +996,8 @@ function renderSensitivity() {
     }
     const growth = OCC.get(id).employment_change_percent_2025_35;
     g.setAttribute("data-tip", [OCC.get(id).title, ...RANK_MEASURES.map((m, i) => { const r = ranks[i].get(id); return `${m.label}\t#${r.rank}${r.tied ? " (tie)" : ""} · ${m.fmt(m.value(id))}`; }), ...(isNumber(growth) ? [`Job growth\t${fmtBlsPercent(growth)} by 2035`] : [])].join("\n"));
-    g.addEventListener("click", () => selectTarget(id));
-    g.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectTarget(id); } });
+    g.addEventListener("click", () => toggleSelected(id));
+    g.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleSelected(id); } });
     svg.append(g);
   });
   if (narrow) {
@@ -1002,7 +1010,7 @@ function renderSensitivity() {
       badge.style.borderColor = color(id);
       badge.style.color = color(id);
       button.append(badge, document.createTextNode(OCC.get(id).title));
-      button.addEventListener("click", () => selectTarget(id));
+      button.addEventListener("click", () => toggleSelected(id));
       li.append(button);
       key.append(li);
     });
