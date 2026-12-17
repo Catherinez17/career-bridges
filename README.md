@@ -8,7 +8,7 @@ Final project for NYU CS-GY 6313 Information Visualization.
 
 ## What it does
 
-The page has four steps, with a stepper at the top. It opens on step 1; step 0 is optional. The state is kept in the URL, so back, refresh and shared links all work.
+The page has four steps, with a stepper at the top. It opens on step 0 (the big picture); step 0 is optional, and you can go straight to step 1. The state is kept in the URL, so back, refresh and shared links all work.
 
 0. **The big picture.** Four linked views over all 827,190 directed moves between the 910 occupations with complete skill profiles: how many jobs are within 3 skills and how many of those are worth it, which fields are hard to get into and to leave, how often a move to a related job pays more as the skill gap grows, and whether shrinking jobs have a good way out (with a lookup for one job). Up to three fields can be compared; once a job is picked in step 1, its field is added.
 1. **Set your job and goals.** Search your current occupation, enter your salary and the lowest salary you could accept, and pick up to five careers. Suggestions come from O\*NET Related Occupations ("Near your job", or "Like your picks" once careers are chosen), and a browse panel lets you explore similar careers by field.
@@ -41,10 +41,10 @@ career-bridges-final/
 ├── data/raw/          Official source files and their provenance
 ├── data/processed/    Generated CSV / JSON / audit files
 ├── notebooks/         Data inventory, cleaning and skill-profile walkthrough
-├── scripts/           Reproducible build scripts (enrich_dashboard_data.py adds O*NET level anchors and related occupations)
+├── scripts/           Build scripts (enrich_dashboard_data.py adds O*NET level anchors and related occupations; build_data.py is the legacy 10-occupation pilot builder and overwrites site/data.json)
 ├── analysis/          Python reference model and population analysis (career_model.py, insights.py, findings_dashboard.py, threshold_sensitivity.*)
 ├── tests/             Model tests (unittest; pytest also works)
-├── site/              The dashboard (index.html; step 0 is drawn by findings.js)
+├── site/              The dashboard: index.html, app.js (steps 1–3 and the route model), findings.js (step 0), tooltip.js, styles.css; findings.html only redirects old links to step 0
 ├── docs/              Technical method and literature review
 └── qa/                Screenshot script and screenshots
 ```
@@ -84,6 +84,12 @@ After the notebooks, add the O\*NET anchors and related occupations, then regene
 python3 scripts/enrich_dashboard_data.py
 python3 analysis/insights.py
 python3 analysis/findings_dashboard.py
+```
+
+The threshold sensitivity check (technical method §4) also needs Node.js:
+
+```bash
+OUT=/tmp/cands.csv node analysis/threshold_sensitivity.cjs site && python3 analysis/threshold_sensitivity.py /tmp/cands.csv
 ```
 
 ## Design principles

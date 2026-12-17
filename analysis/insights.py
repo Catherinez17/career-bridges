@@ -2,14 +2,14 @@
 
 The dashboard answers one person's question. This script asks what the same
 model shows across all ~827,000 directed transitions among the 910 occupations
-with complete skill profiles. Results feed the report and site/findings.html.
+with complete skill profiles. Results feed the report and analysis/insights_summary.md.
 
 Run from the project root:
     python3 analysis/insights.py
 
 Outputs:
     analysis/insights.json        all numbers
-    site/insights.json            copy used by site/findings.html
+    site/insights.json            copy kept for the old findings page (Step 0 now reads site/findings_dashboard.json)
     analysis/insights_summary.md  findings written out in prose
 
 Standard library only. Takes about a minute.

@@ -1,4 +1,4 @@
-"""Checks for the route model (technical reference §18).
+"""Checks for the route model (docs/technical-method.md §3–4 and §7).
 
 Run with either:
     python3 -m unittest discover -s tests -v

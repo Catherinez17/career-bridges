@@ -1,3 +1,13 @@
+// Career Bridges dashboard (Steps 1–3; Step 0 is drawn by findings.js).
+// Loads site/data.json, keeps the user's choices in `state` (mirrored in the URL hash), and redraws
+// every view from that state. The route model below mirrors analysis/career_model.py and
+// docs/technical-method.md §3–4: skill levels are stored as O*NET level / 7.
+//
+// Sections, in file order: state and formatting helpers → search and suggestions → route model
+// (stepGap, makeRoute, allRoutes) → Step 2 views (comparison table, heatmap, rank chart) →
+// Step 3 views (route table, skill chart) → stepper and URL hash → event binding and start-up.
+
+// Initial (empty) state; `state` is a deep copy of it and is the single source of truth for rendering.
 const DEFAULTS = {
   current: null,
   targets: [],
@@ -332,6 +342,12 @@ function analysisAvailable() {
   return Boolean(OCC.get(state.current)?.route_calculation_available);
 }
 
+// ---------------------------------------------------------------------------
+// Route model (technical-method §3–4). Results are cached per pair / per input set.
+// ---------------------------------------------------------------------------
+
+// Directed skill gap for one move: per skill, max(0, required level at `toId` − level at `fromId`),
+// sorted largest first, plus summary numbers (skills to raise, largest gap, total load in O*NET levels).
 function stepGap(fromId, toId) {
   const key = `${fromId}|${toId}`;
   if (gapCache.has(key)) return gapCache.get(key);
@@ -358,6 +374,9 @@ function stepGap(fromId, toId) {
   return result;
 }
 
+// One route from the current job to `targetId`: direct, or via the stepping-stone `bridgeId`.
+// Returns the steps, how the needed learning splits between them, pay checks against the salary
+// floor (which only marks a route, never removes it) and the rise in typical entry education.
 function makeRoute(targetId, bridgeId = null) {
   const ids = bridgeId ? [state.current, bridgeId, targetId] : [state.current, targetId];
   const steps = ids.slice(0, -1).map((id, index) => stepGap(id, ids[index + 1]));
@@ -425,14 +444,17 @@ function makeRoute(targetId, bridgeId = null) {
   };
 }
 
+// Sort key for the salary floor: routes that meet it first, then unknown, then below it.
 function statusOrder(route) {
   return route.floorStatus === "meets" ? 0 : route.floorStatus === "unknown" ? 1 : 2;
 }
 
+// Route order: salary floor status, then the most even split (smallest largest step), then least total learning.
 function routeSort(a, b) {
   return statusOrder(a) - statusOrder(b) || a.hardestShare - b.hardestShare || a.totalLoad - b.totalLoad;
 }
 
+// The direct route followed by every O*NET-linked stepping-stone route to `targetId`, sorted by routeSort.
 function allRoutes(targetId) {
   const key = [state.current, targetId, state.currentSalary, state.minSalary].join("|");
   if (routeCache.has(key)) return routeCache.get(key);
@@ -461,10 +483,12 @@ function needsMoreExperience(route) {
   return isNumber(stone) && isNumber(goal) && stone - goal >= 2;
 }
 
+// The first route in routeSort order (the direct route can win).
 function bestRoute(targetId) {
   return [...allRoutes(targetId)].sort(routeSort)[0];
 }
 
+// Extra learning of a route compared with going straight there (0 = none, 0.25 = 25% more).
 function detourShare(route) {
   return route.directLoad > 0 ? route.totalLoad / route.directLoad - 1 : 0;
 }
@@ -474,6 +498,7 @@ function bridgeAcceptable(bridge) {
   return Boolean(bridge) && bridge.directLoad > 0 && detourShare(bridge) <= BRIDGE_MAX_DETOUR + 1e-9;
 }
 
+// Plain-language label for how a stepping-stone route splits the learning (see STEP_MOST_SHARE).
 function splitVerdict(route) {
   const [first, second] = route.stepShares;
   if (first >= STEP_MOST_SHARE) return { key: "first", text: "The job in between covers most of the learning" };
@@ -1732,6 +1757,7 @@ function stepAvailable(step) {
   return step === "route" ? ready && state.targets.includes(state.selectedTarget) : ready;
 }
 
+// URL hash for a step plus the current choices, e.g. #compare?cur=…&t=…&sal=…, so links can be shared.
 function hashFor(step) {
   const params = new URLSearchParams();
   if (state.current) params.set("cur", state.current);
@@ -1743,6 +1769,7 @@ function hashFor(step) {
   return `#${step}${query ? `?${query}` : ""}`;
 }
 
+// Writes the hash for the current step; push = true adds a history entry (Back returns to the previous step).
 function writeHash(push = false) {
   if (typeof history === "undefined" || typeof location === "undefined") return;
   const hash = hashFor(currentStep);
@@ -1876,6 +1903,7 @@ function toggleAnalysisControls() {
   targetSearch.placeholder = state.current ? "Search and add an occupation" : "Choose your current occupation first";
 }
 
+// Redraws every view from `state`. Called after any change to the inputs.
 function renderAll() {
   routeCache.clear();
   renderTargetOptions();
@@ -1905,6 +1933,7 @@ function watchChartWidths() {
   ["#sensitivity-chart", "#skill-ladder"].forEach((selector) => observer.observe($(selector)));
 }
 
+// Attaches all input, button and keyboard listeners once, at start-up.
 function bindControls() {
   watchChartWidths();
   ["current", "target"].forEach((mode) => {
@@ -1992,6 +2021,7 @@ function syncInputs() {
   $("#min-salary").value = isNumber(state.minSalary) ? String(state.minSalary) : "";
 }
 
+// Makes O*NET Related Occupations symmetric (A lists B or B lists A) among route-eligible occupations.
 function buildRelatedGraph() {
   RELATED = new Map(routeEligible.map((d) => [d.onet_soc, new Set()]));
   routeEligible.forEach((occupation) => {
@@ -2003,6 +2033,7 @@ function buildRelatedGraph() {
   });
 }
 
+// Start-up: load data.json, index occupations, restore choices from the URL hash, draw, and open a step.
 async function start() {
   try {
     const response = await fetch("data.json");

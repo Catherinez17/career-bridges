@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Build the Career Bridges pilot dataset from local official source files."""
+"""Build the Career Bridges pilot dataset from local official source files.
+
+Legacy: this produced the 10-occupation prototype. The current data comes from
+the three notebooks plus scripts/enrich_dashboard_data.py (see README).
+Warning: running this script overwrites site/data.json with the pilot data.
+"""
 
 from __future__ import annotations
 
